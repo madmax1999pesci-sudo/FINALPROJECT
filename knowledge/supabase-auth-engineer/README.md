@@ -7,7 +7,8 @@ Read in this order:
 4. `docs/supabase-js-calls.md`: exact method signatures and the password reset flow.
 5. `docs/redirect-urls.md`: what to allow for Netlify and `http://localhost:8888`.
 6. `docs/google-signin.md`: Continue with Google setup (from the project guide; verify before relying on it).
-7. `examples/`: run each with `node` from the repo root.
+7. `docs/testing-rls-with-pgtap.md`: pgTAP tests for RLS (`supabase/tests/`, `supabase test db`, `set local role`, `throws_ok` 42501). Read before editing `supabase/tests/`.
+8. `examples/`: run each with `node` from the repo root.
    - `require-super-admin.mjs`: server helper tested against a fake Supabase (mocked fetch).
    - `browser-auth-calls.mjs`: the browser call shapes and the Bearer header.
    - `profiles.sql`: profiles table, trigger and RLS (reviewed, not run: no Postgres in the sandbox).

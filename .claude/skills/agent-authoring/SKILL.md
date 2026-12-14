@@ -8,4 +8,4 @@ description: How to write or improve a Market Mood agent, skill or knowledge fol
 - Body sections: persona line, Mission, Responsibilities, Rules, Hand-offs, Output format, **Before you answer**.
 - Skill: `.claude/skills/<name>/SKILL.md`, frontmatter `name` + `description` (what and when), body under 500 lines (source: code.claude.com/docs/en/skills).
 - Knowledge: `knowledge/<agent>/README.md` (what to read when), `docs/*.md` (each starts with `Source:` URL and `Retrieved:` date), `examples/` (small code that was run; say how).
-- After changing an agent, update `docs/expert-roster.md` and `docs/agent-brains.md`, and run `npm run build` so `public/agents.json` lists it.
+- After changing an agent, update `docs/expert-roster.md` and `docs/agent-brains.md`, and redeploy: the gated `GET /api/agents` function reads `.claude/agents/*.md` at request time, so the Agents page lists it (there is no public agents.json).
