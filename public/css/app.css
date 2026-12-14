@@ -27,6 +27,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stack-lg > * + * { margin-top: var(--s-5); }
 .row { display: flex; align-items: center; gap: var(--s-3); }
 .row--between { justify-content: space-between; }
+.row--wrap { flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
 .grow { flex: 1 1 auto; min-width: 0; }
 
 /* ---------- Utilities ---------- */
@@ -42,6 +43,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .skip-link:focus { top: calc(env(safe-area-inset-top) + var(--s-2)); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+/* Programmatic focus targets (route change, skip link): no ring. Real controls keep :focus-visible. */
+h1[tabindex="-1"]:focus, main:focus { outline: none; }
 
 /* ---------- Glass (navigation + controls ONLY) ---------- */
 .glass {
@@ -62,7 +65,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
   margin-left: calc(-1 * env(safe-area-inset-left)); margin-right: calc(-1 * env(safe-area-inset-right));
   padding-left: calc(var(--margin) + env(safe-area-inset-left)); padding-right: calc(var(--margin) + env(safe-area-inset-right));
 }
-.topbar__title { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: 600; }
+/* Only --label text may sit on glass (accent fails 3:1 over worst-case glass), so the title link is --label, no underline. */
+.topbar__title {
+  display: inline-flex; align-items: center; min-height: var(--tap);
+  font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: 600;
+  color: var(--label); text-decoration: none;
+}
+/* Desktop links in the bar (nav.mjs hides it below 768px; the tab bar covers phones). Still --label only. */
+.topbar__links { display: flex; align-items: center; gap: var(--s-2); }
+.topbar__links a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--s-3); color: var(--label); text-decoration: none; border-radius: var(--radius-pill); }
+.topbar__links a[aria-current="page"] { background: var(--track); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.topbar__links[hidden] { display: none; }
+
+/* Footer links: solid page background, so --accent links are fine. Bottom padding clears the floating tab bar. */
+.app-footer {
+  max-width: var(--content-max); margin: 0 auto;
+  padding: var(--s-2) var(--margin) calc(96px + env(safe-area-inset-bottom));
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-4);
+}
+.app-footer a { display: inline-flex; align-items: center; min-height: var(--tap); }
+/* When the footer follows .page, .page already pads for the tab bar: avoid double space. */
+.page:has(+ .app-footer) { padding-bottom: var(--s-2); }
 .page {
   max-width: var(--content-max); margin: 0 auto;
   padding: var(--s-4) var(--margin) calc(96px + env(safe-area-inset-bottom));
@@ -123,11 +146,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   min-height: 64px; padding: var(--s-3) var(--s-4);
   color: inherit; text-decoration: none; width: 100%; background: none; border: 0; text-align: left;
 }
-.stock-row__symbol { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: 600; }
-.stock-row__name { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--secondary-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stock-row__symbol { display: block; font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: 600; }
+.stock-row__name { display: block; min-width: 0; font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--secondary-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stock-row__end { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .stock-row__price { font-variant-numeric: tabular-nums; font-weight: 600; }
 .stock-row__remove { min-width: var(--tap); min-height: var(--tap); }
+.row-actions { flex: none; }
 
 /* ---------- Search ---------- */
 .search { position: relative; }
@@ -139,6 +163,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .search__input::placeholder { color: var(--secondary-label); opacity: 1; }
 .search__results { margin-top: var(--s-2); background: var(--surface); border-radius: var(--radius); overflow: hidden; }
 .search__results > li + li { border-top: 1px solid var(--separator); }
+/* Phones under 400px: input on its own line, Search button full width, so the placeholder is not truncated. */
+@media (max-width: 24.99rem) {
+  .search .row { flex-wrap: wrap; }
+  .search .search__input { flex: 1 1 100%; }
+  .search .row > .btn { flex: 1 1 100%; }
+}
 
 /* ---------- Score dial (CSS only; JS sets --score 0..100 and data-band) ---------- */
 .score-dial {
@@ -180,8 +210,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- News ---------- */
 .news-list > li + li { border-top: 1px solid var(--separator); }
 .news-item { display: block; padding: var(--s-3) 0; min-height: var(--tap); color: var(--label); text-decoration: none; }
-.news-item__headline { font-weight: 600; }
-.news-item__meta { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--secondary-label); }
+.news-item__headline { display: block; font-weight: 600; }
+.news-item__meta { display: block; font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--secondary-label); }
+
+/* ---------- Prose lists and tables (About pages) ---------- */
+.bullets { list-style: disc; padding-left: 1.25rem; }
+.bullets > li + li { margin-top: var(--s-2); }
+.verdict-table { width: 100%; border-collapse: collapse; }
+.verdict-table th, .verdict-table td { text-align: left; vertical-align: top; padding: var(--s-2) var(--s-2) var(--s-2) 0; border-bottom: 1px solid var(--separator); }
+.verdict-table th { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--secondary-label); font-weight: 600; }
+.verdict-table tbody th { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--label); }
+.verdict-table tr:last-child > * { border-bottom: 0; }
+
+/* ---------- Segmented control (About: How it works / Resources). On a solid page, not glass. ---------- */
+.segmented { display: flex; padding: 3px; gap: 2px; background: var(--track); border-radius: var(--radius-pill); }
+.segmented__link {
+  flex: 1 1 0; min-height: var(--tap); display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 0 var(--s-3); border-radius: var(--radius-pill);
+  color: var(--label); text-decoration: none; font-weight: 500;
+}
+/* Selected = raised pill + bold + underline, never colour alone. */
+.segmented__link[aria-current] { background: var(--surface); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+@media (prefers-contrast: more) { .segmented__link[aria-current] { outline: 2px solid var(--label); outline-offset: -2px; } }
 
 /* ---------- Disclaimer ---------- */
 .disclaimer { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--secondary-label); text-align: center; padding: var(--s-3) var(--s-4); }
@@ -213,6 +263,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn--secondary { background: var(--surface); color: var(--accent); border-color: var(--accent); }
 .btn--destructive { background: var(--down); color: var(--on-down); }
 .btn--block { display: flex; width: 100%; }
+/* Text-link look for a button or anchor; keeps the 44px target. --accent is fine here (solid backgrounds only, not glass). */
+.btn--link { background: none; border-color: transparent; color: var(--accent); padding: 0 var(--s-2); min-height: var(--tap); font-weight: 500; text-decoration: underline; text-underline-offset: 0.15em; border-radius: var(--radius-sm); }
 .btn--google { background: var(--surface); color: var(--label); border-color: var(--separator); }
 /* Floating glass button (Install, Approve): a control, so glass is allowed. */
 .btn--floating {
@@ -243,6 +295,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .composer .field__input { flex: 1 1 auto; }
 
 /* Proposal card + diff */
+/* Agent picker: a whole-card button (solid, never glass). */
+.agent-card { display: block; width: 100%; min-height: 64px; border: 1px solid var(--separator); text-align: left; color: var(--label); cursor: pointer; }
+.agent-card > * { display: block; }
+.agent-card > * + * { margin-top: var(--s-1); }
 .proposal { background: var(--surface); border-radius: var(--radius); padding: var(--s-4); border: 2px solid var(--accent); }
 .proposal > * + * { margin-top: var(--s-3); }
 .proposal__actions { display: flex; gap: var(--s-3); flex-wrap: wrap; }

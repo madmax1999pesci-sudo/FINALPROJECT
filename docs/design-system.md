@@ -69,6 +69,23 @@ Every pair below was computed with `knowledge/accessibility-tester/examples/cont
 **Overlays:** `<dialog class="dialog">` + `.dialog__actions` (open with `showModal()`, focus returns to the opener); `.sheet` (install hint, solid, bottom).
 **Accessibility helpers:** `.visually-hidden`, `.skip-link` (first child of `<body>`, targets `<main id="main">`), global `:focus-visible` ring (3px `--focus`).
 
+**Added in step 12 (wave 2):**
+- `.app-footer`: centred wrapping row of links, each 44px tall; bottom padding `96px + env(safe-area-inset-bottom)` so the tab bar never covers it. A `.page` directly before it drops its own bottom padding (`.page:has(+ .app-footer)`) to avoid double space. Footer sits on the solid page background, so `--accent` links are allowed.
+- `.btn--link`: button or anchor drawn as an underlined `--accent` text link, `min-height` 44px. Solid backgrounds only, never on glass.
+- `.topbar__title`: `--label`, no underline, 44px tall. Rule: only `--label` text on glass (accent is 2.37 to 3.30:1 on worst-case glass, see the contrast table).
+- `.topbar__links`: flex row of `a` (`--label`, 44px; `[aria-current="page"]` gets the track pill, bold and underline). `nav.mjs` hides it below 768px with `hidden`.
+- `.segmented` > `.segmented__link`: About control (How it works / Resources) on a solid page. Selected is `[aria-current]` (any value): raised surface pill, bold and underline, plus a 2px `--label` outline under `prefers-contrast: more`; not colour alone. `--label` on `--surface` 17.01 / 15.63 and on `--track` 13.55 / 10.42.
+- `.verdict-table`: full-width table, header row in footnote `--secondary-label`, first-column `th scope="row"` in `--label`, hairline rows.
+- `.bullets`: disc list with 1.25rem left padding (the reset removes bullets everywhere else), 8px between items.
+- `.news-item__headline`, `.news-item__meta`: now `display: block` (they are spans).
+- `h1[tabindex="-1"]:focus, main:focus`: no outline. Programmatic focus only; all real controls keep the 3px `:focus-visible` ring.
+- `.row-actions`: `flex: none` so remove/action buttons never shrink.
+- `.row--wrap`: `.row` that wraps, with 8px row and 12px column gap.
+- `.stock-row__symbol` and `.stock-row__name` are now `display: block` (symbol above name, no run-on text); name has `min-width: 0` so it ellipsises.
+- Search under 400px (`max-width: 24.99rem`): inside `.search .row` the input takes its own line and the Search button is full width, so the placeholder "Name or symbol, like Apple or AAPL" is not truncated. Above 400px it stays one row.
+- `.agent-card` (added for `agents.html`): a `<button class="card agent-card">`, full width, left aligned, 64px minimum, hairline border; its child spans stack.
+- Light `--up` stays `#1a7b35` (Ari's fix).
+
 ## Composing a page
 ```
 <body>

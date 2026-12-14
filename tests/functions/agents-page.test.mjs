@@ -9,13 +9,15 @@ const js = readFileSync(new URL('../../public/js/agents.mjs', import.meta.url), 
 test('every ID from docs/ux-flows.md 4.10 and 0.3 exists once', () => {
   const ids = ['access-state', 'access-heading', 'access-action', 'agent-list', 'chat-view', 'back-to-agents', 'transcript',
     'composer-form', 'composer-input', 'send-button', 'char-count', 'chat-error', 'review-sheet', 'review-title', 'approve-button',
-    'discard-button', 'close-review', 'confirm-dialog', 'confirm-commit', 'confirm-cancel', 'result', 'result-heading', 'github-link',
-    'result-done', 'approve-error', 'sign-out', 'skip-link', 'app-header', 'main', 'app-footer', 'footer-how', 'footer-resources',
+    'discard-button', 'close-review', 'confirm-dialog', 'confirm-commit', 'confirm-cancel', 'approve-error', 'access-retry', 'sign-out', 'skip-link', 'app-header', 'main', 'app-footer', 'footer-how', 'footer-resources',
     'tabbar', 'tab-watchlist', 'tab-market', 'tab-agents', 'tab-about', 'offline-banner', 'status'];
   for (const id of ids) assert.equal(html.split(`id="${id}"`).length - 1, 1, id);
-  // proposal-card and review-button are created by the script
-  assert.match(js, /id: "proposal-card"/);
-  assert.match(js, /id: "review-button"/);
+  // Created by the script: proposal card per reply; result only on success (e2e counts #result-heading on errors)
+  for (const id of ['proposal-card', 'review-button', 'result', 'result-heading', 'github-link', 'result-done']) assert.match(js, new RegExp(`id: "${id}"`), id);
+  assert.doesNotMatch(html, /id="result-heading"/);
+});
+test('signed-out Sign In is a link to login.html?next=agents.html (login.mjs allow-list)', () => {
+  assert.match(html, /<a id="access-action"[^>]*href="login\.html\?next=agents\.html"/);
 });
 test('Agents tab is current; transcript is a polite log', () => {
   assert.match(html, /id="tab-agents"[^>]*aria-current="page"/);

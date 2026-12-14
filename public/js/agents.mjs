@@ -7,7 +7,7 @@ import { getSession, getClient, signOut } from "/js/auth.mjs";
 import "/js/nav.mjs"; // shared chrome (Pip): tab state, header links, service worker
 
 const $ = (id) => document.getElementById(id);
-const LOGIN = "/login.html?next=" + encodeURIComponent("/agents.html");
+const LOGIN = "login.html?next=agents.html"; // login.mjs allow-lists next exactly
 const MAX_CHARS = 8000;
 const COUNTER_AT = 7500;
 const REPO_COMMITS = "https://github.com/madmax1999pesci-sudo/FINALPROJECT/commits/main";
@@ -67,15 +67,15 @@ function show(view) {
 }
 
 const ACCESS = {
-  signedOut: { h: "Sign in to use agents.", b: "Agents can change this app, so they're only for the owner.", action: ["Sign In", () => location.assign(LOGIN)] },
-  forbidden: { h: "This page is for the site owner.", b: "This account can't use agents. Ask the app owner for access.", action: ["Back to Watchlist", () => location.assign("/index.html")], signOut: true },
-  expired: { h: "Your session has ended.", b: "Sign in again to keep using agents.", action: ["Sign In", () => location.assign(LOGIN)] },
-  disabled: { h: "Agents are paused.", b: "The owner has turned agents off. Try again later, or turn them back on in Netlify.", action: ["Try Again", () => start()] },
-  authDown: { h: "Sign-in is busy right now. Try again in a minute.", b: "", action: ["Try Again", () => start()] },
+  signedOut: { h: "Sign in to use agents.", b: "Agents can change this app, so they're only for the owner.", link: ["Sign In", LOGIN] },
+  forbidden: { h: "This page is for the site owner.", b: "This account can't use agents. Ask the app owner for access.", link: ["Back to Watchlist", "index.html"], signOut: true },
+  expired: { h: "Your session has ended.", b: "Sign in again to keep using agents.", link: ["Sign In", LOGIN] },
+  disabled: { h: "Agents are paused.", b: "The owner has turned agents off. Try again later, or turn them back on in Netlify.", retry: true },
+  authDown: { h: "Sign-in is busy right now. Try again in a minute.", b: "", retry: true },
   notSetUp: { h: "Agents aren't set up yet. The owner needs to check the sign-in settings in Netlify.", b: "" },
-  network: { h: "Can't reach Market Mood. Check your connection and try again.", b: "", action: ["Try Again", () => start()] },
+  network: { h: "Can't reach Market Mood. Check your connection and try again.", b: "", retry: true },
   offline: { h: "Agents need an internet connection.", b: "" },
-  busy: { h: "Agents are busy right now. Try again in a minute.", b: "", action: ["Try Again", () => start()] },
+  busy: { h: "Agents are busy right now. Try again in a minute.", b: "", retry: true },
 };
 
 function showAccess(key) {
@@ -83,9 +83,10 @@ function showAccess(key) {
   $("access-heading").textContent = s.h;
   $("access-body").textContent = s.b;
   $("access-body").hidden = !s.b;
-  const btn = $("access-action");
-  btn.hidden = !s.action;
-  if (s.action) { btn.textContent = s.action[0]; btn.onclick = s.action[1]; }
+  const link = $("access-action");
+  link.hidden = !s.link;
+  if (s.link) { link.textContent = s.link[0]; link.setAttribute("href", s.link[1]); }
+  $("access-retry").hidden = !s.retry;
   $("access-signout").hidden = !s.signOut;
   show("access");
   $("access-heading").focus();
@@ -289,25 +290,38 @@ function finishCard(entry, text) {
 }
 
 // ---------- Review sheet ----------
+/** Splits a unified diff into Map(path -> body lines). File headers: "diff --git" and/or a "--- " + "+++ b/<path>" pair. */
 function splitDiff(diff) {
   const files = new Map();
+  const lines = String(diff ?? "").split("\n");
   let cur = null;
-  for (const line of String(diff ?? "").split("\n")) {
-    const m = /^diff --git a\/(\S+) b\//.exec(line);
-    if (m) { cur = []; files.set(m[1], cur); continue; }
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const git = /^diff --git a\/(\S+) b\//.exec(line);
+    if (git) { cur = files.get(git[1]) ?? []; files.set(git[1], cur); continue; }
+    if (line.startsWith("--- ") && (lines[i + 1] ?? "").startsWith("+++ ")) {
+      const m = /^\+\+\+ b\/(\S+)/.exec(lines[i + 1]);
+      if (m) { cur = files.get(m[1]) ?? []; files.set(m[1], cur); }
+      i++;
+      continue;
+    }
     if (cur && line !== "") cur.push(line);
   }
   return files;
 }
 
+/** One line per span. The +/- sign is real text (visually hidden; CSS draws the visible sign), so it is never colour-only. */
 function diffView(path, lines) {
   const pre = el("pre", { cls: "diff", attrs: { tabindex: "0", "aria-label": `Changes to ${path}` } });
+  if (lines.length === 0) pre.append(el("span", { cls: "diff__line diff__line--ctx", text: "No line changes to show." }));
   for (const line of lines) {
-    if (line.startsWith("--- ") || line.startsWith("+++ ")) continue;
-    let cls = "diff__line diff__line--ctx", text = line.startsWith(" ") ? line.slice(1) : line;
-    if (line.startsWith("+")) { cls = "diff__line diff__line--add"; text = line.slice(1); }
-    else if (line.startsWith("-")) { cls = "diff__line diff__line--del"; text = line.slice(1); }
-    pre.append(el("span", { cls, text }));
+    let kind = "ctx", sign = "", text = line.startsWith(" ") ? line.slice(1) : line;
+    if (line.startsWith("+")) { kind = "add"; sign = "+"; text = line.slice(1); }
+    else if (line.startsWith("-")) { kind = "del"; sign = "-"; text = line.slice(1); }
+    const row = el("span", { cls: `diff__line diff__line--${kind}` });
+    if (sign) row.append(el("span", { cls: "visually-hidden", text: sign }));
+    row.append(document.createTextNode(text));
+    pre.append(row);
   }
   return pre;
 }
@@ -345,7 +359,7 @@ function resetConfirm() {
   const n = state.proposal?.p.files?.length ?? 0;
   $("confirm-title").textContent = `Commit ${plural(n, "file", "files")} to main?`;
   $("confirm-content").hidden = false;
-  $("result").hidden = true;
+  $("result")?.remove();
   $("approve-error").hidden = true;
   $("approve-error-paths").replaceChildren();
   $("approve-error-link").hidden = true;
@@ -397,11 +411,17 @@ async function commit() {
   if (r.status === 200 && typeof r.data?.commitSha === "string") {
     const short = r.data.commitSha.slice(0, 7);
     $("confirm-content").hidden = true;
-    $("result").hidden = false;
-    $("result-heading").textContent = `Committed ${short}.`;
     const url = String(r.data.url ?? "");
-    const link = $("github-link");
-    if (/^https:\/\/github\.com\//.test(url)) { link.href = url; link.hidden = false; } else link.hidden = true;
+    const done = el("button", { cls: "btn btn--primary", text: "Done", attrs: { type: "button", id: "result-done" } });
+    done.addEventListener("click", resultDone);
+    const actions = el("div", { cls: "dialog__actions" });
+    if (/^https:\/\/github\.com\//.test(url)) actions.append(el("a", { text: "View on GitHub", attrs: { id: "github-link", href: url, rel: "noopener" } }));
+    actions.append(done);
+    $("confirm-dialog").append(el("div", { attrs: { id: "result", role: "status" } }, [
+      el("h2", { cls: "t-title", text: `Committed ${short}.`, attrs: { id: "result-heading", tabindex: "-1" } }),
+      el("p", { cls: "t-body", text: "Deploy starting. The live app updates in about a minute." }),
+      actions,
+    ]));
     $("result-heading").focus();
     finishCard(entry, "Committed.");
     const record = el("div", { cls: "bubble bubble--agent", attrs: { role: "status" } }, [
@@ -435,7 +455,7 @@ function closeConfirm() {
   if (committing) return;
   $("confirm-dialog").close();
   const entry = state.proposal;
-  if (!$("result").hidden || !entry?.card.contains(entry.review)) {
+  if ($("result") || !entry?.card.contains(entry.review)) {
     (entry?.heading ?? $("composer-input")).focus();
   } else {
     $("approve-button").focus();
@@ -466,15 +486,17 @@ function wire() {
   $("confirm-commit").addEventListener("click", commit);
   $("confirm-retry").addEventListener("click", () => { resetConfirm(); commit(); });
   $("confirm-signin").addEventListener("click", () => location.assign(LOGIN));
-  $("result-done").addEventListener("click", () => {
-    $("confirm-dialog").close();
-    closeReview({ focusTo: state.proposal?.heading });
-    state.proposal?.heading?.focus();
-  });
+  $("access-retry").addEventListener("click", () => start());
   // Escape = Cancel; never while a commit is in flight.
   $("confirm-dialog").addEventListener("cancel", (e) => { e.preventDefault(); closeConfirm(); });
 
   addEventListener("online", () => { if (!$("access-state").hidden) start(); });
+}
+
+function resultDone() {
+  $("confirm-dialog").close();
+  closeReview({ focusTo: state.proposal?.heading });
+  state.proposal?.heading?.focus();
 }
 
 async function doSignOut() {

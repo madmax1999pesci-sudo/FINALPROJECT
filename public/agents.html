@@ -45,7 +45,8 @@
       <h2 id="access-heading" class="t-title" tabindex="-1"></h2>
       <p id="access-body" class="t-body"></p>
       <div class="row">
-        <button id="access-action" class="btn btn--primary" type="button" hidden></button>
+        <a id="access-action" class="btn btn--primary" href="login.html?next=agents.html" hidden></a>
+        <button id="access-retry" class="btn btn--primary" type="button" hidden>Try Again</button>
         <button id="access-signout" class="btn btn--secondary" type="button" hidden>Sign Out</button>
       </div>
     </section>
@@ -121,14 +122,7 @@
         <button id="confirm-commit" class="btn btn--destructive" type="button">Commit</button>
       </div>
     </div>
-    <div id="result" role="status" hidden>
-      <h2 id="result-heading" class="t-title" tabindex="-1"></h2>
-      <p class="t-body">Deploy starting. The live app updates in about a minute.</p>
-      <div class="dialog__actions">
-        <a id="github-link" rel="noopener">View on GitHub</a>
-        <button id="result-done" class="btn btn--primary" type="button">Done</button>
-      </div>
-    </div>
+    <!-- #result (with #result-heading, #github-link, #result-done) is created by the script on success only. -->
   </dialog>
 </body>
 </html>
