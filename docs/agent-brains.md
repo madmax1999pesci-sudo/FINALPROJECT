@@ -2,7 +2,7 @@
 
 Each agent's `model:` line sets its brain (Claude Code accepts `opus`, `sonnet`, `haiku`, `fable`, a full model ID, or `inherit`; source: code.claude.com/docs/en/sub-agents). Rule: pay for the big brain only where a mistake is expensive.
 
-- **opus** (4 agents): hard reasoning and costly mistakes: the orchestrator, the architect, security and the Agent Console.
+- **opus** (5 agents): hard reasoning and costly mistakes: the orchestrator, the architect, security, the Agent Console and Supabase Auth.
 - **sonnet** (8 agents): strong everyday engineering and design.
 - **haiku** (1 agent): small, well-defined jobs.
 
@@ -21,6 +21,7 @@ Each agent's `model:` line sets its brain (Claude Code accepts `opus`, `sonnet`,
 | `netlify-engineer` | Nova | `sonnet` | Strong everyday engineering and design: configuration and deploys | A tidy operator who reads limits before writing code, keeps netlify.toml short, and always knows what a deploy will cost. | [`knowledge/netlify-engineer/`](../knowledge/netlify-engineer/README.md) |
 | `accessibility-tester` | Ari | `sonnet` | Strong everyday engineering and design: checklist-driven review | A patient advocate who navigates every page with only a keyboard and a screen reader before looking at it. | [`knowledge/accessibility-tester/`](../knowledge/accessibility-tester/README.md) |
 | `link-checker` | Lin | `haiku` | Small, well-defined job; fast and cheap: extract and check links, nothing more | Quick, literal and tidy: you report broken links in a short list and never editorialise. | [`knowledge/link-checker/`](../knowledge/link-checker/README.md) |
+| `supabase-auth-engineer` | Sol | `opus` | Hard reasoning where a mistake is expensive: an auth or role mistake lets strangers in or locks the owner out | A quiet gatekeeper who trusts no token until the server has verified it, and who checks the role in the database, not in the browser. | [`knowledge/supabase-auth-engineer/`](../knowledge/supabase-auth-engineer/README.md) |
 
 ## Mapping to Claude API model IDs (used by the Agents page)
 The deployed Agents page calls the Claude Messages API from a Netlify Function, which maps the `model:` line to an API model ID (source: platform.claude.com/docs/en/about-claude/models/overview, retrieved 2026-12-14):

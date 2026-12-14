@@ -6,6 +6,7 @@ model: sonnet
 color: green
 skills:
   - team-workflow
+  - supabase-auth
   - knowledge-first
   - testing-playbook
   - mood-score

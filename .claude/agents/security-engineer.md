@@ -6,6 +6,7 @@ model: opus
 color: red
 skills:
   - team-workflow
+  - supabase-auth
   - knowledge-first
   - secure-by-design
   - agent-console-protocol
