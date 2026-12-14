@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Resources · Market Mood</title>
+  <meta name="description" content="Market Mood: today's 0 to 100 mood score for your stocks, with plain-English reasons.">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mood">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/about.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar" id="app-header">
+    <a class="topbar__title" href="index.html">Market Mood</a>
+    <nav class="topbar__links" aria-label="More about Market Mood" hidden>
+      <a class="btn btn--link" href="how-it-works.html">How it works</a>
+      <a class="btn btn--link" href="resources.html">Resources</a>
+    </nav>
+  </header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="banner banner--offline" id="offline-banner" role="status" hidden></div>
+    <h1 class="t-large-title page__title" tabindex="-1">Resources</h1>
+    <nav class="segmented" id="resources-nav" aria-label="About">
+      <a class="segmented__link" href="how-it-works.html">How it works</a>
+      <a class="segmented__link" href="resources.html" aria-current="page">Resources</a>
+    </nav>
+    <p id="resources-list">Where Market Mood gets its data, and the sources behind how it is built.</p>
+    <section class="card" aria-labelledby="rg-0">
+      <h2 class="section-title" id="rg-0">The data</h2>
+      <ul class="news-list">
+        <li><a class="news-item" data-resource="finnhub" href="https://finnhub.io/docs/api" rel="noopener noreferrer"><span class="news-item__headline">Finnhub API documentation<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">Where prices, news and analyst data come from.</span></a></li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="rg-1">
+      <h2 class="section-title" id="rg-1">Hosting</h2>
+      <ul class="news-list">
+        <li><a class="news-item" data-resource="netlify" href="https://docs.netlify.com/" rel="noopener noreferrer"><span class="news-item__headline">Netlify documentation<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">Where the app and its functions run.</span></a></li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="rg-2">
+      <h2 class="section-title" id="rg-2">Installing</h2>
+      <ul class="news-list">
+        <li><a class="news-item" data-resource="mdn-pwa" href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps" rel="noopener noreferrer"><span class="news-item__headline">MDN: Progressive web apps<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">How a website becomes an installable app.</span></a></li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="rg-3">
+      <h2 class="section-title" id="rg-3">Agents</h2>
+      <ul class="news-list">
+        <li><a class="news-item" data-resource="claude" href="https://platform.claude.com/docs" rel="noopener noreferrer"><span class="news-item__headline">Claude API documentation<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">How agents write replies and proposals.</span></a></li>
+        <li><a class="news-item" data-resource="github-rest" href="https://docs.github.com/en/rest" rel="noopener noreferrer"><span class="news-item__headline">GitHub REST API documentation<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">How approved changes are committed.</span></a></li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="rg-4">
+      <h2 class="section-title" id="rg-4">Sign-in</h2>
+      <ul class="news-list">
+        <li><a class="news-item" data-resource="supabase" href="https://supabase.com/docs/guides/auth" rel="noopener noreferrer"><span class="news-item__headline">Supabase Auth documentation<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">How accounts and sign-in work.</span></a></li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="rg-5">
+      <h2 class="section-title" id="rg-5">Design</h2>
+      <ul class="news-list">
+        <li><a class="news-item" data-resource="apple-hig" href="https://developer.apple.com/design/human-interface-guidelines/" rel="noopener noreferrer"><span class="news-item__headline">Apple Human Interface Guidelines<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">The design guidance behind the layout and wording.</span></a></li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="rg-6">
+      <h2 class="section-title" id="rg-6">Testing</h2>
+      <ul class="news-list">
+        <li><a class="news-item" data-resource="playwright" href="https://playwright.dev/docs/intro" rel="noopener noreferrer"><span class="news-item__headline">Playwright documentation<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">How the app is tested in a real browser.</span></a></li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="rg-7">
+      <h2 class="section-title" id="rg-7">This project</h2>
+      <ul class="news-list">
+        <li><a class="news-item" data-resource="repo" href="https://github.com/madmax1999pesci-sudo/FINALPROJECT" rel="noopener noreferrer"><span class="news-item__headline">Market Mood on GitHub<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">The source code.</span></a></li>
+        <li><a class="news-item" data-resource="mcp-api" href="https://mcp-api.netlify.app/" rel="noopener noreferrer"><span class="news-item__headline">MCP API site<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">The course site this project follows.</span></a></li>
+        <li><a class="news-item" data-resource="guide" href="https://mcp-api.netlify.app/guide/" rel="noopener noreferrer"><span class="news-item__headline">Step-by-step guide<span class="visually-hidden"> (opens another site)</span></span><span class="news-item__meta">The guide used to build Market Mood.</span></a></li>
+      </ul>
+    </section>
+    <p class="banner banner--offline" id="resources-offline" role="status" hidden>You're offline. These links open when you're back online.</p>
+  </main>
+  <footer class="app-footer" id="app-footer">
+    <a class="btn btn--link" id="footer-how" href="how-it-works.html">How it works</a>
+    <a class="btn btn--link" id="footer-resources" href="resources.html">Resources</a>
+  </footer>
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <a class="tab" id="tab-watchlist" href="index.html">Watchlist</a>
+    <a class="tab" id="tab-market" href="market.html">Market</a>
+    <a class="tab" id="tab-agents" href="agents.html">Agents</a>
+    <a class="tab" id="tab-about" href="how-it-works.html">About</a>
+  </nav>
+  <p class="visually-hidden" id="status" role="status"></p>
+</body>
+</html>

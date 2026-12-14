@@ -43,11 +43,17 @@ export async function getAgent(name) {
   return a && p ? { ...a, body: p.body, knowledgeText: p.knowledgeText } : null;
 }
 
+/** Netlify.env is authoritative when present; process.env only when there is no Netlify runtime. */
 export function readEnv(name) {
-  try {
-    const v = globalThis.Netlify?.env?.get?.(name);
-    if (typeof v === "string" && v !== "") return v;
-  } catch { /* fall through */ }
+  const env = globalThis.Netlify?.env;
+  if (env && typeof env.get === "function") {
+    try {
+      const v = env.get(name);
+      return typeof v === "string" ? v : "";
+    } catch {
+      return "";
+    }
+  }
   const p = globalThis.process?.env?.[name];
   return typeof p === "string" ? p : "";
 }

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Offline · Market Mood</title>
+  <meta name="description" content="Market Mood: today's 0 to 100 mood score for your stocks, with plain-English reasons.">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mood">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/offline.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar" id="app-header">
+    <a class="topbar__title" href="index.html">Market Mood</a>
+    <nav class="topbar__links" aria-label="More about Market Mood" hidden>
+      <a class="btn btn--link" href="how-it-works.html">How it works</a>
+      <a class="btn btn--link" href="resources.html">Resources</a>
+    </nav>
+  </header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="banner banner--offline" id="offline-banner" role="status" hidden></div>
+    <h1 class="t-large-title page__title" id="offline-heading" tabindex="-1">You're offline</h1>
+    <section class="card stack">
+      <p>Market Mood can't load this page without an internet connection.</p>
+      <p id="saved-stocks" hidden></p>
+      <div class="row">
+        <button class="btn btn--primary" id="retry-button" type="button">Try Again</button>
+        <a class="btn btn--secondary" href="index.html">Go to Watchlist</a>
+      </div>
+    </section>
+  </main>
+  <footer class="app-footer" id="app-footer">
+    <a class="btn btn--link" id="footer-how" href="how-it-works.html">How it works</a>
+    <a class="btn btn--link" id="footer-resources" href="resources.html">Resources</a>
+  </footer>
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <a class="tab" id="tab-watchlist" href="index.html">Watchlist</a>
+    <a class="tab" id="tab-market" href="market.html">Market</a>
+    <a class="tab" id="tab-agents" href="agents.html">Agents</a>
+    <a class="tab" id="tab-about" href="how-it-works.html">About</a>
+  </nav>
+  <p class="visually-hidden" id="status" role="status"></p>
+</body>
+</html>

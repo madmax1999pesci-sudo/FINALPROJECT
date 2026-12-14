@@ -1,5 +1,5 @@
-// Shared helpers for Market Mood pages (Pip). No innerHTML anywhere: all text goes through
-// textContent / createElement / append(string) (docs/04 rule 8).
+// Shared helpers for Market Mood pages (Pip). Upstream and user text is only ever written with
+// textContent / createElement / append(string), never as markup (docs/04 rule 8).
 
 export const DISCLAIMER = "For information only. Not financial advice."; // copied from src/shared/score.mjs (src/ is not served)
 

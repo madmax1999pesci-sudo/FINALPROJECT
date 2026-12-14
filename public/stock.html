@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stock · Market Mood</title>
+  <meta name="description" content="Market Mood: today's 0 to 100 mood score for your stocks, with plain-English reasons.">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mood">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/stock.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar" id="app-header">
+    <a class="topbar__title" href="index.html">Market Mood</a>
+    <nav class="topbar__links" aria-label="More about Market Mood" hidden>
+      <a class="btn btn--link" href="how-it-works.html">How it works</a>
+      <a class="btn btn--link" href="resources.html">Resources</a>
+    </nav>
+  </header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="banner banner--offline" id="offline-banner" role="status" hidden></div>
+    <a class="btn btn--link" id="back-link" href="index.html">Watchlist</a>
+    <div>
+      <h1 class="t-large-title" id="stock-name" tabindex="-1">Loading</h1>
+      <p class="t-footnote" id="stock-symbol"></p>
+    </div>
+    <div id="stock-error" class="banner banner--error" role="alert" hidden>
+      <span class="grow" id="stock-error-text"></span>
+      <button class="btn btn--secondary" id="retry-button" type="button" hidden>Try Again</button>
+      <a class="btn btn--secondary" id="search-link" href="index.html#search" hidden>Search</a>
+    </div>
+    <section class="card" id="score-card" aria-label="Mood score" aria-busy="true">
+      <div id="score-skeleton" aria-hidden="true">
+        <span class="skeleton skeleton--dial"></span>
+        <span class="skeleton skeleton--line"></span>
+      </div>
+      <div class="stack" id="score-content" hidden>
+        <div class="score-dial" id="score" role="meter" aria-label="Mood score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="score-dial__inner">
+            <span class="score-dial__value" id="score-value"></span>
+            <span class="score-dial__scale">out of 100</span>
+          </div>
+        </div>
+        <p class="verdict" id="verdict"></p>
+        <p class="t-footnote" id="asof"></p>
+        <div id="reasons-block" hidden>
+          <h2 class="section-title" id="reasons-title">Why</h2>
+          <ul class="reasons" id="reasons" aria-labelledby="reasons-title"></ul>
+        </div>
+      </div>
+      <p class="disclaimer" id="disclaimer">For information only. Not financial advice.</p>
+    </section>
+    <section class="card" id="price-card" aria-label="Price" hidden>
+      <div id="price"></div>
+    </section>
+    <section class="card" id="today" aria-labelledby="today-title" hidden>
+      <h2 class="section-title" id="today-title">Today</h2>
+      <ul class="stack" id="today-list"></ul>
+    </section>
+    <section class="card" id="range52" aria-labelledby="range52-title" hidden>
+      <h2 class="section-title" id="range52-title">52 weeks</h2>
+      <p id="range52-text"></p>
+    </section>
+    <section class="card" id="analysts" aria-labelledby="analysts-title" hidden>
+      <h2 class="section-title" id="analysts-title">Analysts</h2>
+      <p id="analysts-counts"></p>
+      <p class="t-headline" id="analysts-summary"></p>
+      <p class="t-footnote">Analysts are professionals who study a company and publish an opinion.</p>
+      <p class="t-footnote" id="analysts-period"></p>
+    </section>
+    <section class="card" id="news-card" aria-labelledby="news-title" hidden>
+      <h2 class="section-title" id="news-title">News</h2>
+      <ul class="news-list" id="news"></ul>
+    </section>
+    <button class="btn btn--primary btn--block" id="watch-toggle" type="button" hidden>Add to Watchlist</button>
+  </main>
+  <footer class="app-footer" id="app-footer">
+    <a class="btn btn--link" id="footer-how" href="how-it-works.html">How it works</a>
+    <a class="btn btn--link" id="footer-resources" href="resources.html">Resources</a>
+  </footer>
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <a class="tab" id="tab-watchlist" href="index.html">Watchlist</a>
+    <a class="tab" id="tab-market" href="market.html">Market</a>
+    <a class="tab" id="tab-agents" href="agents.html">Agents</a>
+    <a class="tab" id="tab-about" href="how-it-works.html">About</a>
+  </nav>
+  <p class="visually-hidden" id="status" role="status"></p>
+</body>
+</html>

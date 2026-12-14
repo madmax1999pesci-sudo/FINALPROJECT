@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in · Market Mood</title>
+  <meta name="description" content="Market Mood: today's 0 to 100 mood score for your stocks, with plain-English reasons.">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mood">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/login.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar" id="app-header">
+    <a class="topbar__title" href="index.html">Market Mood</a>
+    <nav class="topbar__links" aria-label="More about Market Mood" hidden>
+      <a class="btn btn--link" href="how-it-works.html">How it works</a>
+      <a class="btn btn--link" href="resources.html">Resources</a>
+    </nav>
+  </header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="banner banner--offline" id="offline-banner" role="status" hidden></div>
+    <h1 class="t-large-title page__title" id="login-heading" tabindex="-1">Sign in</h1>
+    <div id="form-error" class="banner banner--error" role="alert" hidden>
+      <span class="grow" id="form-error-text"></span>
+      <button class="btn btn--secondary" id="form-error-action" type="button" hidden></button>
+    </div>
+    <div id="login-loading" aria-busy="true" aria-label="Loading"><span class="skeleton skeleton--line"></span></div>
+
+    <section class="card" id="login-panel-signin" aria-labelledby="login-heading" hidden>
+      <p>You only need an account to use Agents. Stocks, Market and About work without one.</p>
+      <button class="btn btn--google btn--block" id="google-button" type="button">Continue with Google</button>
+      <p class="t-footnote" aria-hidden="true">or</p>
+      <form id="signin-form" class="stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="signin-email">Email</label>
+          <input class="field__input" id="signin-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="signin-email-error">
+          <p class="field__error" id="signin-email-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="signin-password">Password</label>
+          <div class="row">
+            <input class="field__input grow" id="signin-password" name="password" type="password" autocomplete="current-password" required aria-describedby="signin-password-error">
+            <button class="btn btn--secondary" id="toggle-password" type="button" aria-pressed="false" aria-controls="signin-password">Show Password</button>
+          </div>
+          <p class="field__error" id="signin-password-error" hidden></p>
+        </div>
+        <button class="btn btn--primary btn--block" id="signin-button" type="submit">Sign In</button>
+      </form>
+      <div class="row row--between">
+        <button class="btn btn--link" id="link-forgot" type="button">Forgot password?</button>
+        <button class="btn btn--link" id="link-signup" type="button">Create an account</button>
+      </div>
+    </section>
+
+    <section class="card" id="login-panel-signup" aria-labelledby="login-heading" hidden>
+      <form id="signup-form" class="stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="signup-email">Email</label>
+          <input class="field__input" id="signup-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="signup-email-error">
+          <p class="field__error" id="signup-email-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="signup-password">Password</label>
+          <input class="field__input" id="signup-password" name="password" type="password" autocomplete="new-password" required aria-describedby="signup-password-hint signup-password-error">
+          <p class="field__hint" id="signup-password-hint">Use at least 8 characters.</p>
+          <p class="field__error" id="signup-password-error" hidden></p>
+        </div>
+        <p class="t-footnote">A new account can read stock data. Only the owner can use Agents.</p>
+        <button class="btn btn--primary btn--block" id="signup-button" type="submit">Create Account</button>
+      </form>
+      <button class="btn btn--link" id="link-signin" type="button">I already have an account</button>
+    </section>
+
+    <section class="card stack" id="login-panel-check-email" aria-labelledby="login-heading" hidden>
+      <p id="check-email-signup-body" hidden>Open the link in the message sent to <strong id="check-email-address"></strong> to confirm your account. It can take a minute to arrive. Check your spam folder if you can't find it.</p>
+      <p id="check-email-forgot-body" hidden>If <strong id="check-email-address-forgot"></strong> has an account, a link to set a new password is on its way. It can take a minute to arrive.</p>
+      <button class="btn btn--primary" id="check-email-back" type="button">Back to Sign In</button>
+    </section>
+
+    <section class="card" id="login-panel-forgot" aria-labelledby="login-heading" hidden>
+      <p>Enter the email for your account. A link to set a new password will be sent there.</p>
+      <form id="forgot-form" class="stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="forgot-email">Email</label>
+          <input class="field__input" id="forgot-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="forgot-email-error">
+          <p class="field__error" id="forgot-email-error" hidden></p>
+        </div>
+        <button class="btn btn--primary btn--block" id="reset-link-button" type="submit">Send Reset Link</button>
+      </form>
+      <button class="btn btn--link" id="forgot-back" type="button">Back to Sign In</button>
+    </section>
+
+    <section class="card" id="login-panel-reset" aria-labelledby="login-heading" hidden>
+      <form id="reset-form" class="stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="new-password">New password</label>
+          <input class="field__input" id="new-password" name="password" type="password" autocomplete="new-password" required aria-describedby="new-password-hint new-password-error">
+          <p class="field__hint" id="new-password-hint">Use at least 8 characters.</p>
+          <p class="field__error" id="new-password-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="confirm-password">Confirm new password</label>
+          <input class="field__input" id="confirm-password" name="password" type="password" autocomplete="new-password" required aria-describedby="confirm-password-error">
+          <p class="field__error" id="confirm-password-error" hidden></p>
+        </div>
+        <button class="btn btn--primary btn--block" id="save-password-button" type="submit">Save Password</button>
+      </form>
+    </section>
+
+    <section class="card stack" id="login-panel-saved" aria-labelledby="login-heading" hidden>
+      <p>You're signed in.</p>
+      <button class="btn btn--primary" id="saved-continue" type="button">Continue</button>
+    </section>
+
+    <section class="card stack" id="login-panel-expired" aria-labelledby="login-heading" hidden>
+      <p>Request a new link to set your password.</p>
+      <button class="btn btn--primary" id="expired-send" type="button">Send New Link</button>
+    </section>
+
+    <section class="card stack" id="login-panel-signedin" aria-labelledby="login-heading" hidden>
+      <p>Signed in as <strong id="signedin-email"></strong>.</p>
+      <div class="stack">
+        <a class="btn btn--primary btn--block" href="agents.html">Go to Agents</a>
+        <a class="btn btn--secondary btn--block" href="index.html">Go to Watchlist</a>
+        <button class="btn btn--secondary btn--block" id="signout-button" type="button">Sign Out</button>
+      </div>
+    </section>
+
+    <section class="card stack" id="login-panel-signedout" aria-labelledby="login-heading" hidden>
+      <p id="signedout-body">Your session on every device has ended.</p>
+      <button class="btn btn--primary" id="signedout-signin" type="button">Sign In</button>
+      <a class="btn btn--link" href="index.html">Go to Watchlist</a>
+    </section>
+  </main>
+  <footer class="app-footer" id="app-footer">
+    <a class="btn btn--link" id="footer-how" href="how-it-works.html">How it works</a>
+    <a class="btn btn--link" id="footer-resources" href="resources.html">Resources</a>
+  </footer>
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <a class="tab" id="tab-watchlist" href="index.html">Watchlist</a>
+    <a class="tab" id="tab-market" href="market.html">Market</a>
+    <a class="tab" id="tab-agents" href="agents.html">Agents</a>
+    <a class="tab" id="tab-about" href="how-it-works.html">About</a>
+  </nav>
+  <p class="visually-hidden" id="status" role="status"></p>
+</body>
+</html>

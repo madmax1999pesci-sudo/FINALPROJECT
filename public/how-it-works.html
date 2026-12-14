@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How it works · Market Mood</title>
+  <meta name="description" content="Market Mood: today's 0 to 100 mood score for your stocks, with plain-English reasons.">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mood">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/about.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar" id="app-header">
+    <a class="topbar__title" href="index.html">Market Mood</a>
+    <nav class="topbar__links" aria-label="More about Market Mood" hidden>
+      <a class="btn btn--link" href="how-it-works.html">How it works</a>
+      <a class="btn btn--link" href="resources.html">Resources</a>
+    </nav>
+  </header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="banner banner--offline" id="offline-banner" role="status" hidden></div>
+    <h1 class="t-large-title page__title" tabindex="-1">How it works</h1>
+    <nav class="segmented" id="about-nav" aria-label="About">
+      <a class="segmented__link" href="how-it-works.html" aria-current="page">How it works</a>
+      <a class="segmented__link" href="resources.html">Resources</a>
+    </nav>
+    <section class="card" id="score-explainer" aria-labelledby="h-score">
+      <h2 class="t-title" id="h-score">The mood score</h2>
+      <p>Market Mood gives each stock a number from 0 to 100 for today. It starts at 50, which means neutral, then moves up or down for five things.</p>
+      <ul class="bullets">
+        <li>How far the price moved today. This matters most.</li>
+        <li>Where the price is inside today's low and high.</li>
+        <li>Whether it opened higher or lower than yesterday's close.</li>
+        <li>Where the price sits in its 52-week range (the lowest and highest price in the past year).</li>
+        <li>What analysts think. Analysts are professionals who study a company and publish an opinion.</li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="h-words">
+      <h2 class="t-title" id="h-words">What the words mean</h2>
+      <table class="verdict-table" id="verdict-table">
+        <thead><tr><th scope="col">Score</th><th scope="col">Word</th></tr></thead>
+        <tbody>
+          <tr><td>80 to 100</td><td>Strong day</td></tr>
+          <tr><td>60 to 79</td><td>Good day</td></tr>
+          <tr><td>40 to 59</td><td>Flat</td></tr>
+          <tr><td>20 to 39</td><td>Weak day</td></tr>
+          <tr><td>0 to 19</td><td>Rough day</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="card" aria-labelledby="h-closed">
+      <h2 class="t-title" id="h-closed">When the market is closed</h2>
+      <p>When the US market is closed, the score uses the last close, and the app says so.</p>
+    </section>
+    <section class="card" aria-labelledby="h-data">
+      <h2 class="t-title" id="h-data">Where the data comes from</h2>
+      <p>Prices, news and analyst opinions come from Finnhub. Data can be delayed. See <a href="resources.html">Resources</a> for the Finnhub documentation.</p>
+    </section>
+    <section class="card" aria-labelledby="h-offline">
+      <h2 class="t-title" id="h-offline">Using it offline</h2>
+      <p>Market Mood remembers the last data it loaded. When you are offline, it shows that data with its time.</p>
+    </section>
+    <section class="card" aria-labelledby="h-install">
+      <h2 class="t-title" id="h-install">Install on your phone</h2>
+      <p><strong>Android:</strong> Open the menu and choose Install app, or use the Install button on the Watchlist.</p>
+      <p><strong>iPhone:</strong> Tap the Share button, then choose Add to Home Screen.</p>
+    </section>
+    <section class="card" aria-labelledby="h-agents">
+      <h2 class="t-title" id="h-agents">Agents</h2>
+      <p>The Agents tab is for the app owner. It lets the owner ask helpers to propose changes to this app. Nothing changes until the owner approves it.</p>
+      <p>The helpers are a team of specialists. Each helper only proposes a change; the owner reads it and decides.</p>
+      <ul class="bullets">
+        <li>Kai leads the team and hands work to the others.</li>
+        <li>Rowan designs how the pieces fit together.</li>
+        <li>Penny handles prices and the Finnhub connection.</li>
+        <li>Sol handles sign-in and accounts.</li>
+        <li>Pip builds the phone app, install and offline use.</li>
+        <li>Wren plans the screens and the wording. Sable designs the look.</li>
+        <li>Vera guards security. Quinn tests. Ari checks accessibility. Lin checks links.</li>
+        <li>Nova looks after hosting on Netlify. Otto builds the Agents page. Ada looks after the helpers themselves.</li>
+      </ul>
+    </section>
+    <section class="card" aria-label="Disclaimer">
+      <p class="t-headline" id="disclaimer">For information only. Not financial advice.</p>
+      <p>Market Mood describes how a stock is doing today. It does not tell you what to buy or sell.</p>
+    </section>
+  </main>
+  <footer class="app-footer" id="app-footer">
+    <a class="btn btn--link" id="footer-how" href="how-it-works.html">How it works</a>
+    <a class="btn btn--link" id="footer-resources" href="resources.html">Resources</a>
+  </footer>
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <a class="tab" id="tab-watchlist" href="index.html">Watchlist</a>
+    <a class="tab" id="tab-market" href="market.html">Market</a>
+    <a class="tab" id="tab-agents" href="agents.html">Agents</a>
+    <a class="tab" id="tab-about" href="how-it-works.html">About</a>
+  </nav>
+  <p class="visually-hidden" id="status" role="status"></p>
+</body>
+</html>

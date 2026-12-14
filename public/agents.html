@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Agents · Market Mood</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mood">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/agents.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar" id="app-header">
+    <a class="topbar__title" href="index.html">Market Mood</a>
+    <nav class="topbar__links" aria-label="More about Market Mood" hidden>
+      <a class="btn btn--link" href="how-it-works.html">How it works</a>
+      <a class="btn btn--link" href="resources.html">Resources</a>
+    </nav>
+    <button id="sign-out" class="btn btn--secondary" type="button" hidden>Sign Out</button>
+  </header>
+
+  <main id="main" class="page" tabindex="-1">
+    <div id="offline-banner" class="banner banner--offline" role="status" hidden></div>
+
+    <h1 id="page-title" class="page__title t-large-title" tabindex="-1">Agents</h1>
+
+    <!-- Checking access -->
+    <div id="checking" class="card stack" aria-hidden="true">
+      <div class="skeleton skeleton--line"></div>
+      <div class="skeleton skeleton--line"></div>
+    </div>
+
+    <!-- Full-page access states (docs/ux-flows.md 4.2) -->
+    <section id="access-state" class="card stack" aria-labelledby="access-heading" hidden>
+      <h2 id="access-heading" class="t-title" tabindex="-1"></h2>
+      <p id="access-body" class="t-body"></p>
+      <div class="row">
+        <button id="access-action" class="btn btn--primary" type="button" hidden></button>
+        <button id="access-signout" class="btn btn--secondary" type="button" hidden>Sign Out</button>
+      </div>
+    </section>
+
+    <!-- Agent list (owner only) -->
+    <section id="list-view" class="stack" aria-labelledby="page-title" hidden>
+      <p class="t-body">Pick an agent to chat with. Nothing changes until you approve it.</p>
+      <ul id="agent-list" class="stack"></ul>
+      <p id="agent-list-empty" class="t-body" hidden>No agents found.</p>
+    </section>
+
+    <!-- Chat -->
+    <section id="chat-view" class="stack" aria-labelledby="chat-title" hidden>
+      <button id="back-to-agents" class="btn btn--secondary" type="button">All Agents</button>
+      <div>
+        <h2 id="chat-title" class="t-title" tabindex="-1"></h2>
+        <p id="chat-role" class="t-footnote"></p>
+      </div>
+      <p id="chat-empty" class="t-footnote"></p>
+      <div id="transcript" class="transcript" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <p id="chat-error" class="banner banner--error" role="alert" hidden></p>
+      <form id="composer-form" class="composer" novalidate>
+        <div class="field grow">
+          <label id="composer-label" class="field__label" for="composer-input">Message</label>
+          <textarea id="composer-input" class="field__input" rows="3" maxlength="8000" aria-describedby="char-count"></textarea>
+          <p id="char-count" class="field__hint" aria-live="polite" hidden></p>
+        </div>
+        <button id="send-button" class="btn btn--primary" type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="app-footer" id="app-footer">
+    <a class="btn btn--link" id="footer-how" href="how-it-works.html">How it works</a>
+    <a class="btn btn--link" id="footer-resources" href="resources.html">Resources</a>
+  </footer>
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <a class="tab" id="tab-watchlist" href="index.html">Watchlist</a>
+    <a class="tab" id="tab-market" href="market.html">Market</a>
+    <a class="tab" id="tab-agents" href="agents.html" aria-current="page">Agents</a>
+    <a class="tab" id="tab-about" href="how-it-works.html">About</a>
+  </nav>
+  <p class="visually-hidden" id="status" role="status"></p>
+
+  <!-- Review sheet (docs/ux-flows.md 4.6). Escape and Close keep the card. -->
+  <dialog id="review-sheet" class="dialog" aria-labelledby="review-title" aria-modal="true">
+    <div class="row row--between">
+      <h2 id="review-title" class="t-title">Review changes</h2>
+      <button id="close-review" class="btn btn--secondary" type="button" aria-label="Close review">Close</button>
+    </div>
+    <p id="review-summary" class="t-body"></p>
+    <div id="review-files" class="stack"></div>
+    <div class="dialog__actions">
+      <button id="discard-button" class="btn btn--secondary" type="button">Discard</button>
+      <button id="approve-button" class="btn btn--primary" type="button">Approve and Deploy</button>
+    </div>
+  </dialog>
+
+  <!-- Confirm (4.7) and result (4.8). Initial focus on Cancel; Escape = Cancel. -->
+  <dialog id="confirm-dialog" class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <div id="confirm-content">
+      <h2 id="confirm-title" class="t-title"></h2>
+      <p id="confirm-body" class="t-body">Netlify will redeploy the live app in about a minute. This changes the app everyone uses.</p>
+      <div id="approve-error" class="banner banner--error" role="alert" hidden>
+        <p id="approve-error-text"></p>
+        <ul id="approve-error-paths"></ul>
+        <a id="approve-error-link" href="https://github.com/madmax1999pesci-sudo/FINALPROJECT/commits/main" rel="noopener" hidden>View on GitHub</a>
+      </div>
+      <div class="dialog__actions">
+        <button id="confirm-cancel" class="btn btn--secondary" type="button">Cancel</button>
+        <button id="confirm-retry" class="btn btn--secondary" type="button" hidden>Try Again</button>
+        <button id="confirm-signin" class="btn btn--primary" type="button" hidden>Sign In</button>
+        <button id="confirm-commit" class="btn btn--destructive" type="button">Commit</button>
+      </div>
+    </div>
+    <div id="result" role="status" hidden>
+      <h2 id="result-heading" class="t-title" tabindex="-1"></h2>
+      <p class="t-body">Deploy starting. The live app updates in about a minute.</p>
+      <div class="dialog__actions">
+        <a id="github-link" rel="noopener">View on GitHub</a>
+        <button id="result-done" class="btn btn--primary" type="button">Done</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

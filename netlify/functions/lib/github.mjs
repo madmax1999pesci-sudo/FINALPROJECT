@@ -9,6 +9,8 @@
 //   PATCH /repos/{o}/{r}/git/refs/heads/main  { sha, force: false }   rejected (409/422) => main moved
 // Never echoes an upstream body or the token: errors carry only a status and a short code.
 
+import { readEnv } from "./agents-registry.mjs";
+
 const API = "https://api.github.com";
 const BRANCH = "main";
 // owner: GitHub user/org name rules (alnum + hyphen, <= 39); repo: alnum . _ - (<= 100), not "." or "..".
@@ -21,15 +23,6 @@ export class GitHubError extends Error {
     this.code = code; // "github_failed" | "main_moved" | "github_timeout"
     this.status = status;
   }
-}
-
-function readEnv(name) {
-  try {
-    const v = globalThis.Netlify?.env?.get?.(name);
-    if (typeof v === "string" && v !== "") return v;
-  } catch { /* fall through */ }
-  const p = globalThis.process?.env?.[name];
-  return typeof p === "string" ? p : "";
 }
 
 /** { token, repo } or null when GITHUB_TOKEN / GITHUB_REPO are missing or malformed. */

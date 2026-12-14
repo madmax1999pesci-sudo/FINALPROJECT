@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Watchlist · Market Mood</title>
+  <meta name="description" content="Market Mood: today's 0 to 100 mood score for your stocks, with plain-English reasons.">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mood">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/index.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar" id="app-header">
+    <a class="topbar__title" href="index.html">Market Mood</a>
+    <nav class="topbar__links" aria-label="More about Market Mood" hidden>
+      <a class="btn btn--link" href="how-it-works.html">How it works</a>
+      <a class="btn btn--link" href="resources.html">Resources</a>
+    </nav>
+  </header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="banner banner--offline" id="offline-banner" role="status" hidden></div>
+    <h1 class="t-large-title page__title" tabindex="-1">Watchlist</h1>
+    <form class="search stack" id="search-form" role="search" novalidate>
+      <label class="field__label" for="search-input">Search stocks</label>
+      <div class="row">
+        <input class="search__input grow" id="search-input" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Name or symbol, like Apple or AAPL">
+        <button class="btn btn--primary" id="search-button" type="submit">Search</button>
+      </div>
+    </form>
+    <p class="t-footnote" id="search-message" hidden></p>
+    <div id="search-error" class="banner banner--error" role="alert" hidden></div>
+    <ul class="search__results" id="search-results" hidden></ul>
+    <section class="card" id="install-card" aria-labelledby="install-title" hidden>
+      <h2 class="t-headline" id="install-title">Install Market Mood</h2>
+      <p>Open it from your home screen, like any app.</p>
+      <div class="row">
+        <button class="btn btn--primary" id="install-button" type="button">Install</button>
+        <button class="btn btn--secondary" id="install-dismiss" type="button">Not Now</button>
+      </div>
+    </section>
+    <section class="card" id="ios-hint" aria-labelledby="ios-hint-title" hidden>
+      <h2 class="t-headline" id="ios-hint-title">Add Market Mood to your Home Screen</h2>
+      <p>Tap the Share button <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>, then choose Add to Home Screen.</p>
+      <button class="btn btn--primary" id="ios-hint-dismiss" type="button">Got It</button>
+    </section>
+    <div id="storage-note" class="banner banner--stale" role="status" hidden>Your watchlist can't be saved in this browser. It will be cleared when you close it.</div>
+    <div id="undo-area" class="banner" role="group" aria-label="Undo" hidden>
+      <span class="grow" id="undo-text"></span>
+      <button class="btn btn--secondary" id="undo-remove" type="button">Undo</button>
+    </div>
+    <div id="list-notice" class="banner banner--stale" role="status" hidden>
+      <span class="grow" id="list-notice-text"></span>
+      <button class="btn btn--secondary" id="list-retry" type="button">Try Again</button>
+    </div>
+    <section class="card stack" id="empty-state" aria-labelledby="empty-title" hidden>
+      <h2 class="t-title" id="empty-title">Add your first stock.</h2>
+      <p>Search by name or symbol, like Apple or AAPL.</p>
+      <button class="btn btn--primary" id="empty-search" type="button">Search</button>
+    </section>
+    <ul class="stock-list" id="watchlist" aria-label="Your watchlist" hidden></ul>
+    <p class="disclaimer" id="disclaimer" hidden>For information only. Not financial advice.</p>
+  </main>
+  <footer class="app-footer" id="app-footer">
+    <a class="btn btn--link" id="footer-how" href="how-it-works.html">How it works</a>
+    <a class="btn btn--link" id="footer-resources" href="resources.html">Resources</a>
+  </footer>
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <a class="tab" id="tab-watchlist" href="index.html">Watchlist</a>
+    <a class="tab" id="tab-market" href="market.html">Market</a>
+    <a class="tab" id="tab-agents" href="agents.html">Agents</a>
+    <a class="tab" id="tab-about" href="how-it-works.html">About</a>
+  </nav>
+  <p class="visually-hidden" id="status" role="status"></p>
+</body>
+</html>
