@@ -266,6 +266,10 @@ select ok(
 insert into auth.users (id, email)
 values ('33333333-3333-3333-3333-333333333333', 'third@example.com');
 
+-- Start from "no super admin" even if this database already has one. Like
+-- everything in this file, this is rolled back at the end.
+update public.profiles set role = 'user' where role = 'super_admin';
+
 select lives_ok(
   $$update public.profiles set role = 'super_admin' where id = '11111111-1111-1111-1111-111111111111'$$,
   'the owner can make the first super admin'

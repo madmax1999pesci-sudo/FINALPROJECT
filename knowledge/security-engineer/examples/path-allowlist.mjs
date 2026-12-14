@@ -1,7 +1,7 @@
 // Worked example: server-side allow-list for files an agent may commit.
 // Run: node knowledge/security-engineer/examples/path-allowlist.mjs
 const ALLOW = [/^public\//, /^src\//, /^netlify\/functions\//, /^docs\//, /^knowledge\//, /^\.claude\//, /^tests\//];
-const DENY = [/^netlify\.toml$/, /^package(-lock)?\.json$/, /^supabase\//, /^\.github\//, /(^|\/)\.env/, /_headers$/];
+const DENY = [/^netlify\.toml$/, /^package(-lock)?\.json$/, /^supabase\//, /^\.github\//, /(^|\/)\.env/, /_headers$/, /^public\/vendor\//];
 export const MAX_FILES = 10, MAX_BYTES = 200 * 1024;
 
 export function checkPath(path) {
@@ -25,6 +25,6 @@ export function checkProposal(files) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   for (const p of ["public/index.html", "src/shared/score.mjs", "netlify.toml", "../etc/passwd", "public/../netlify.toml",
-                   "supabase/migrations/x.sql", ".env", "public/_headers", "README.md", "public/a b.js"])
+                   "supabase/migrations/x.sql", ".env", "public/_headers", "public/vendor/supabase.js", "README.md", "public/a b.js"])
     console.log(p.padEnd(28), checkPath(p) ?? "ALLOWED");
 }

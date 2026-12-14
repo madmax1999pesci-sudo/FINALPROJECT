@@ -1,6 +1,6 @@
 # Build plan (step 12)
 
-How the orchestrator (Kai) builds Market Mood. Inputs: `docs/01` to `docs/05`, `docs/03-architecture.md` (boxes, folders, data flow), `knowledge/software-architect/examples/api-contracts.md` (JSON contracts, including 401/403), `docs/decisions.md` (D1 to D12).
+How the orchestrator (Kai) builds Market Mood. Inputs: `docs/01` to `docs/05`, `docs/03-architecture.md` (boxes, folders, data flow), `knowledge/software-architect/examples/api-contracts.md` (JSON contracts, including 401/403), `docs/decisions.md` (D1 to D12 accepted; D13 to D16 proposed). Security source of truth: `docs/04-agent-console-and-security.md` (Vera); where any file disagrees with it on auth, docs/04 wins.
 
 Rule from `.claude/skills/team-workflow`: every expert whose inputs are ready runs in the same wave; every output is reviewed by at least one other expert before it is accepted; hand-offs go through the orchestrator only.
 
@@ -12,9 +12,9 @@ Rule from `.claude/skills/team-workflow`: every expert whose inputs are ready ru
 
 | Expert | Produces | Feeds |
 |---|---|---|
-| **netlify-engineer** (Nova) | `netlify.toml`, `package.json` (`@netlify/blobs`, `@supabase/supabase-js` pinned, test tools, `npm test`, `npm run build`), `public/_headers` (CSP with `https://<project>.supabase.co` and the supabase-js module host), `netlify/functions/config.mjs` (`GET /api/config`, refuses `sb_secret_` keys), build script for the agents list | everyone (runtime, scripts); Pip and Sol (`/api/config`, CSP) |
+| **netlify-engineer** (Nova) | `netlify.toml`, `package.json` (`@netlify/blobs`, `@supabase/supabase-js` pinned, test tools, `npm test`, `npm run build`), `public/_headers` (CSP: `connect-src` `https://<project>.supabase.co`; `script-src 'self'` if D14 = vendor, plus `https://esm.sh` only if D14 = esm.sh), `netlify/functions/config.mjs` (`GET /api/config`, **allow-list**: `500 misconfigured` unless the key starts with `sb_publishable_`), `.gitignore` entry for `netlify/functions/lib/agents-data.generated.mjs`; if D14 = vendor, `public/vendor/supabase-js-<version>.mjs` with its version and SHA-256 noted in docs/03 | everyone (runtime, scripts); Pip and Sol (`/api/config`, CSP) |
 | **finnhub-integrator** (Penny) | `netlify/functions/lib/finnhub.mjs` (header auth, 10 s timeout, Blobs cache per D8, 429 → stale or 503), `stock.mjs`, `search.mjs`, `market.mjs`, `src/shared/score.mjs` | Pip (data for pages), Quinn (tests) |
-| **supabase-auth-engineer** (Sol) | `supabase/migrations/<timestamp>_profiles.sql` (table, `role` check `('user','super_admin')` default `'user'`, `security definer` trigger, RLS select-own, no insert/update/delete policy), `supabase/manual/promote-super-admin.sql`, `netlify/functions/lib/auth.mjs` (`requireSuperAdmin(req)`, fail closed, 401/403/503 per contract, no secret key), `public/js/auth.mjs` (client from `/api/config`, sign up, log in, log out, forgot/reset password, Google, `authFetch()` adding the Bearer token) | Otto (`requireSuperAdmin`), Pip (`auth.mjs` for `login.html`/`agents.html`), owner (SQL scripts) |
+| **supabase-auth-engineer** (Sol) | `supabase/migrations/<timestamp>_profiles.sql` (table, `role` check `('user','super_admin')` default `'user'`, `security definer` trigger, RLS select-own, no insert/update/delete policy), `supabase/manual/promote-super-admin.sql`, `netlify/functions/lib/auth.mjs` (`requireSuperAdmin(req)` exactly per the fail-closed table in docs/04 and docs/03: `sb_publishable_` allow-list, token ≤ 4,096 chars, UUID user id, 5 s timeout per Supabase call, 503 on 5xx/timeout for both calls, no secret key), `public/js/auth.mjs` (client from `/api/config` with `{ auth: { flowType: 'pkce' } }`, every `redirectTo` an exact allowed URL, sign up, log in, log out, forgot/reset password, Google, `authFetch()` adding the Bearer token) | Otto (`requireSuperAdmin`), Pip (`auth.mjs` for `login.html`/`agents.html`), owner (SQL scripts) |
 | **ux-designer-apple-hig** (Wren) | Flows and copy for every page, including login states: sign up, check your email, wrong password, forgot password sent, set new password, Google error, signed out, "This page is for the site owner" (403), session expired (401) | Pip, Otto, Sable |
 | **ui-designer-apple-liquid-glass** (Sable) | Design tokens and `public/css/` (glass surfaces, type, score dial, form fields, buttons, dark mode) | Pip, Otto |
 | **security-engineer** (Vera) | Threat-model update for auth in `docs/04`, security checklist as test cases (401/403 on every `/api/agents/*` route, no secret key in repo or env, role not changeable by a user, `user_metadata` ignored) | Quinn (tests), wave 3 reviews |
@@ -24,16 +24,16 @@ Rule from `.claude/skills/team-workflow`: every expert whose inputs are ready ru
 
 | Expert | Produces | Needs from wave 1 |
 |---|---|---|
-| **pwa-mobile-engineer** (Pip) | `index.html`, `stock.html`, `market.html`, `how-it-works.html`, `resources.html`, `offline.html`, `login.html`, page scripts, `manifest.webmanifest`, icons, `sw.js` (never caches `/api/agents/*`, `/api/config`, or Supabase requests) | Nova's config, Penny's API, Sol's `auth.mjs`, Wren's copy, Sable's CSS |
-| **agent-console-engineer** (Otto) | `agents-list.mjs` (`GET /api/agents`), `agents-chat.mjs`, `agents-approve.mjs` (each calls `requireSuperAdmin` first, then kill switch, rate limit, validation), `agents.html` + its script using `authFetch()` | Sol's `lib/auth.mjs`, Nova's build/env, Vera's checklist, Wren's copy |
-| **supabase-auth-engineer** (Sol) | Function tests for `lib/auth.mjs` with mocked fetch (no header, bad token, valid `user`, valid `super_admin`, profile missing, Supabase timeout) | own wave 1 output, Quinn's fixtures |
-| **qa-engineer** (Quinn) | Playwright e2e on phone viewports: stock pages without an account, login form, agents page signed out / as user / as super_admin (Supabase mocked at the network layer) | wave 1 contracts |
+| **pwa-mobile-engineer** (Pip) | News and all upstream text rendered with `textContent` (never `innerHTML`); `index.html`, `stock.html`, `market.html`, `how-it-works.html`, `resources.html`, `offline.html`, `login.html`, page scripts, `manifest.webmanifest`, icons, `sw.js` (never caches `/api/agents/*`, `/api/config`, or Supabase requests) | Nova's config, Penny's API, Sol's `auth.mjs`, Wren's copy, Sable's CSS |
+| **agent-console-engineer** (Otto) | `scripts/build-agents.mjs` (writes `netlify/functions/lib/agents-data.generated.mjs`, outside `public/`; **no `public/agents.json`**), `agents-list.mjs` (`GET /api/agents`, imports the generated list), `agents-chat.mjs` (validates a `propose_change` once and **stores it in Netlify Blobs `agent-proposals`** with `id` = `crypto.randomUUID()`, caller's user id, SHA-256 of the files, 24 h expiry), `agents-approve.mjs` (takes **only `{proposalId}`**; loads the stored proposal, checks owner, expiry and SHA-256, re-validates paths and sizes, commits exactly those files, deletes the proposal; D16), each calling `requireSuperAdmin` first, then kill switch, rate limit, validation; `agents.html` + its script using `authFetch()`, rendering replies and diffs with `textContent` only | Sol's `lib/auth.mjs`, Nova's build/env, Vera's checklist, Wren's copy |
+| **supabase-auth-engineer** (Sol) | Function tests for `lib/auth.mjs` with mocked fetch: every row of the fail-closed table (misconfigured key incl. `eyJ…` → 503, no header, `Basic`, empty, 5,000-char token with no fetch, Auth 4xx → 401, Auth 5xx/timeout → 503, non-UUID id → 401, zero rows → 403, profile 5xx/timeout → 503, `user` → 403, `super_admin` → pass) | own wave 1 output, Quinn's fixtures |
+| **qa-engineer** (Quinn) | Playwright e2e on phone viewports: stock pages without an account, login form, agents page signed out / as user / as super_admin (Supabase mocked at the network layer); docs/04 security checklist items 1 to 10; Approve with an unknown, expired, other user's or already-used `proposalId` → 404; `GET /agents.json` → 404 | wave 1 contracts |
 
 ## Wave 3: peer reviews (all in parallel)
 
 | Reviewer | Reviews |
 |---|---|
-| **security-engineer** (Vera) | Sol's SQL and `lib/auth.mjs` and `js/auth.mjs`; Otto's three functions; Nova's `config.mjs` and `_headers`; Penny's input validation. Blocks on any secret, missing auth check, or role read from `user_metadata`. |
+| **security-engineer** (Vera) | Sol's SQL and `lib/auth.mjs` and `js/auth.mjs`; Otto's three functions and the proposal store (D16); Nova's `config.mjs` (allow-list) and `_headers`; every `innerHTML` in `public/` (should be none for untrusted text); Penny's input validation. Blocks on any secret, missing auth check, or role read from `user_metadata`. |
 | **supabase-auth-engineer** (Sol) | Otto's use of `requireSuperAdmin` on every route; Pip's `login.html` flows and redirect handling |
 | **software-architect** (Rowan) | Every function and page against `api-contracts.md` and the folder layout |
 | **qa-engineer** (Quinn) | Behaviour: runs `npm test` and e2e, reports failures to the author |
@@ -57,7 +57,9 @@ Nothing here is done by an agent. Never paste a key into chat, a file or a commi
 - [ ] 3. Authentication → Providers → Email: enabled, **Confirm email on** (recommended), sensible minimum password length.
 - [ ] 4. Authentication → URL Configuration:
   - Site URL: `https://<your-site>.netlify.app`
-  - Redirect URLs: `https://<your-site>.netlify.app/**` (or, stricter, exactly `https://<your-site>.netlify.app/login.html`) and `http://localhost:8888/**` for local development. Do not add deploy-preview wildcards.
+  - Redirect URLs, **exact production URLs only**: `https://<your-site>.netlify.app/login.html` (sign-in, Google return **and** password reset; the app sends every `redirectTo` to this page). If a separate reset-password page is ever added, add its exact URL too. For local development add `http://localhost:8888/**`.
+  - **No wildcard in any host part** (never `*.netlify.app`, never `https://**--<your-site>.netlify.app/**`), no `https://<your-site>.netlify.app/**`, no deploy-preview patterns: `**` also matches `.` and `/`, so a host wildcard can send reset codes to an attacker's site (docs/04 T4, knowledge/supabase-auth-engineer/docs/redirect-urls.md).
+  - In the Authentication settings: **anonymous sign-ins off** (docs/04).
 
 **Google Cloud (Continue with Google)**
 - [ ] 5. In Google Cloud Console: create a project, configure the OAuth consent screen as **External**, leave it in **Testing**, add your own Google address as the only **test user** (D12). Create an **OAuth client ID** of type *Web application*; set the authorized redirect URI to the **callback URL shown on Supabase's Google provider page** (on your `<project>.supabase.co` domain). Paste the Google client ID and client secret into Supabase → Authentication → Providers → Google and enable it. The Google client secret lives only in Supabase, never in Netlify or the repo.
@@ -68,13 +70,17 @@ Nothing here is done by an agent. Never paste a key into chat, a file or a commi
 **Become super admin**
 - [ ] 7. On the deployed site open `login.html`, sign up with email (confirm the email) or Continue with Google.
 - [ ] 8. In the Supabase SQL editor, open `supabase/manual/promote-super-admin.sql`, put your own email where it says so, run it once, and check the result shows `super_admin` for exactly one row (D11).
+- [ ] 8b. If D13 is accepted: after step 8, turn off new sign-ups in the Supabase Authentication settings (Sol confirms the exact setting name), then check that a new sign-up attempt is refused.
 
 **Check it works**
-- [ ] 9. Signed out, open `agents.html`: you are sent to log in. Signed in as a second, ordinary test account: "This page is for the site owner" and `/api/agents` answers 403. Signed in as you: the agent list loads. Stock pages work in a private window with no account.
+- [ ] 9. Signed out, open `agents.html`: you are sent to log in. Signed in as a second, ordinary test account: "This page is for the site owner" and `/api/agents` answers 403. Signed in as you: the agent list loads. Stock pages work in a private window with no account. `https://<your-site>.netlify.app/agents.json` answers 404.
 
 ## Open decisions for the owner (recommendations in bold)
-1. Where the browser gets supabase-js: **pinned version from esm.sh (already in the CSP)**, or a vendored copy in `public/vendor/` (removes a third-party script host from the CSP, costs a manual update).
-2. Config delivery: **`GET /api/config` function**, or a committed `public/config.json` (no function call, but changing projects needs a commit and the file sits inside the agent allow-list).
-3. Agent list: **serve it only through the gated `GET /api/agents`**, instead of the public static `public/agents.json` that docs/04 currently describes (that file would let anyone read the agent list).
-4. Email confirmation: **on**.
-5. Open registration: **anyone may register** (they get role `user` and nothing extra), or turn off sign-ups in Supabase after the owner has registered.
+Recorded in `docs/decisions.md`; proposed ones wait for the owner.
+1. Where the browser gets supabase-js: **D14, proposed**. Vera recommends a **vendored copy in `public/vendor/`** (only `'self'` in `script-src`); the architect earlier recommended pinned esm.sh and now agrees with vendoring.
+2. Config delivery: **`GET /api/config` function** with the `sb_publishable_` allow-list (in docs/03 and docs/04).
+3. Agent list: **resolved** in docs/04 and docs/03: only the gated `GET /api/agents`; no `public/agents.json`.
+4. Email confirmation: **on** (docs/04).
+5. Open registration: **D13, proposed**: **turn off new sign-ups after the owner has registered and been promoted.**
+6. MFA (TOTP) for the super admin: **D15, proposed: later**, after v1 ships.
+7. Approve by server-stored proposal id: **D16, proposed: yes** (build it in wave 2 as Otto's work, step 12).

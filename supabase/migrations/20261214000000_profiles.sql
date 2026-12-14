@@ -66,8 +66,9 @@ alter table public.profiles alter column role set not null;
 -- Postgres has no "add constraint if not exists", so this small block checks
 -- first: if a rule with our name is missing, it adds it; if a rule with our
 -- name exists but says something else, it replaces it with ours.
--- If any row has some other role (for example 'admin'), this stops with an
--- error and changes nothing: fix or delete that row, then run the file again.
+-- If any row has some other role (for example 'admin'), the script stops here
+-- with an error and no rule is added: fix or delete that row, then run the
+-- whole file again (every step above is safe to repeat).
 do $$
 declare
   current_def text;
