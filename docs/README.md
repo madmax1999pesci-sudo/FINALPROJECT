@@ -11,9 +11,11 @@ This folder is the shared context for the expert agents in `.claude/agents/`. Re
 |---|---|
 | [01-use-case-and-scoring.md](01-use-case-and-scoring.md) | The use case, the Finnhub endpoints and fields, and how the mood score is computed |
 | [02-pwa-installability.md](02-pwa-installability.md) | What makes the app installable on iPhone and Android, and when a native wrapper would be needed |
-| [03-architecture.md](03-architecture.md) | Static Netlify site plus Netlify Functions |
+| [03-architecture.md](03-architecture.md) | Static Netlify site, Netlify Functions and Supabase Auth: boxes, data flow, folders, env vars |
 | [04-agent-console-and-security.md](04-agent-console-and-security.md) | The Agents page inside the app: chat, propose, Approve, commit, redeploy; and its security |
 | [05-testing-and-accessibility.md](05-testing-and-accessibility.md) | How we test and what accessibility bar we hold |
+| [build-plan.md](build-plan.md) | The waves that build the app (step 12) and the owner's manual setup checklist |
+| [decisions.md](decisions.md) | Decision records D1 onwards |
 | [sources.md](sources.md) | Every source, how it was read, and what could not be verified |
 
 ## Biggest findings
