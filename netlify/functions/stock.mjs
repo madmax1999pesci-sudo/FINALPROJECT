@@ -1,5 +1,6 @@
 // GET /api/stock/:symbol  (contract: knowledge/software-architect/examples/api-contracts.md)
 import { finnhub } from "./lib/finnhub.mjs";
+import { ipRateLimit } from "./lib/ratelimit.mjs";
 import { json, errorBody, errorResponse, validSymbol, shapeNews } from "./lib/http.mjs";
 import { scoreMood } from "../../src/shared/score.mjs";
 
@@ -9,6 +10,8 @@ const ymd = (d) => d.toISOString().slice(0, 10);
 
 export default async (req, context) => {
   if (req.method !== "GET") return errorBody("method_not_allowed", 405, { allow: "GET" });
+  const limited = await ipRateLimit(req, context); // 60/min/IP, 429 + Retry-After; fails open
+  if (limited) return limited;
   const symbol = validSymbol(context?.params?.symbol);
   if (!symbol) return errorBody("bad_symbol", 400);
 

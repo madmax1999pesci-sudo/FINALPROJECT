@@ -1,11 +1,14 @@
 // GET /api/search?q=
 import { finnhub } from "./lib/finnhub.mjs";
+import { ipRateLimit } from "./lib/ratelimit.mjs";
 import { json, errorBody, errorResponse, MAX_QUERY } from "./lib/http.mjs";
 
 export const config = { path: "/api/search" };
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== "GET") return errorBody("method_not_allowed", 405, { allow: "GET" });
+  const limited = await ipRateLimit(req, context); // 60/min/IP, 429 + Retry-After; fails open
+  if (limited) return limited;
   const q = (new URL(req.url).searchParams.get("q") || "").trim();
   if (q.length < 1 || q.length > MAX_QUERY) return errorBody("bad_query", 400);
   let r;
