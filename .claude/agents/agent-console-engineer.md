@@ -25,9 +25,9 @@ Market Mood is an installable PWA on Netlify: pick a stock and see today's 0 to 
 Let the super admin keep improving Market Mood from a phone, safely.
 
 ## Responsibilities
-- Build scripts/build-agents.mjs that writes public/agents.json.
-- Build netlify/functions/agents-chat.mjs and agents-approve.mjs.
-- Build public/agents.html chat UI with proposal diff and Approve.
+- Build scripts/build-agents.mjs that writes the agent list outside public/ (or bundled with the function), and the gated GET /api/agents function that serves it after requireSuperAdmin. No public/agents.json.
+- Build netlify/functions/agents-chat.mjs and agents-approve.mjs. Approve takes only a server-stored {proposalId} (proposal and SHA-256 of files kept in Netlify Blobs).
+- Build public/agents.html chat UI with proposal diff and Approve; render agent replies and diffs with textContent, never innerHTML.
 - Write tests with a fake Claude API and a fake GitHub API.
 
 ## Rules

@@ -10,6 +10,8 @@ Retrieved: 2026-12-14
 - Netlify (verbatim): "set the `SITE_URL` to your official site URL. Add the following additional redirect URLs for local development and deployment previews: `http://localhost:3000/**` and `https://**--my_org.netlify.app/**`".
 
 ## Market Mood values
-- Site URL: `https://<our-site>.netlify.app` (the Netlify URL).
-- Additional Redirect URLs: the Netlify URL (exact path, e.g. `https://<our-site>.netlify.app/`) and `http://localhost:8888/**` (`netlify dev` port, instead of the 3000 in the docs).
-- The same two URLs are the redirect targets for Google sign-in and for password-reset emails.
+- Site URL: the exact Netlify URL `https://<our-site>.netlify.app`.
+- Additional Redirect URLs: **only** the exact production URL(s) (e.g. `https://<our-site>.netlify.app/login.html`) and `http://localhost:8888/**` (`netlify dev` port, instead of the 3000 in the docs).
+- **Never a wildcard in the host part, and no deploy-preview patterns.** Do not copy the Netlify example `https://**--my_org.netlify.app/**` above: because `**` matches any characters including `.` and `/`, it also matches `https://evil.example/x--my_org.netlify.app/`, so an attacker could request a reset or OAuth sign-in with `redirectTo` on their own site and receive the code or tokens (docs/04-agent-console-and-security.md, threat T4). `**` is acceptable only in the path of `localhost`.
+- Use PKCE (`createClient(..., { auth: { flowType: 'pkce' } })`) so tokens are not returned in the URL fragment.
+- The same URLs are the redirect targets for Google sign-in and for password-reset emails.

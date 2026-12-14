@@ -37,7 +37,7 @@ Browser client: created with **only** `SUPABASE_URL` and the publishable key fro
 
 | # | Check | On failure |
 |---|---|---|
-| 0 | `SUPABASE_URL` is `https://…supabase.co` and `SUPABASE_PUBLISHABLE_KEY` **starts with `sb_publishable_`** (allow-list: rejects `sb_secret_…` **and** legacy `eyJ…` keys) | `503 {"error":"auth_unavailable"}`, log `auth_misconfigured` |
+| 0 | `SUPABASE_URL` is `https://…supabase.co` and `SUPABASE_PUBLISHABLE_KEY` **starts with `sb_publishable_`** (allow-list: rejects `sb_secret_…` **and** legacy `eyJ…` keys) | `500 {"error":"misconfigured"}` (never echoes the value), log `auth_misconfigured` |
 | 1 | Header is exactly `Authorization: Bearer <token>`, token matches `^[A-Za-z0-9._-]+$` and is at most 4,096 characters | `401 {"error":"unauthorized"}` + `WWW-Authenticate: Bearer` |
 | 2 | `GET {SUPABASE_URL}/auth/v1/user` with `apikey: <publishable>` and the user's Bearer token (what `auth.getUser(token)` calls), 5 s timeout. Response 200 with a UUID `id` | Supabase answers 4xx → `401 unauthorized`; 5xx, timeout or network error → `503 {"error":"auth_unavailable"}` |
 | 3 | `GET {SUPABASE_URL}/rest/v1/profiles?select=role&id=eq.<id>` with the **same user token** and the publishable key, so RLS applies, 5 s timeout. Exactly one row | 2xx with zero rows → `403 {"error":"forbidden"}`; 4xx → `403`; 5xx, timeout or network error → `503 auth_unavailable` |
