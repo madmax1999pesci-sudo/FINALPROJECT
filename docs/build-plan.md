@@ -1,6 +1,6 @@
 # Build plan (step 12)
 
-How the orchestrator (Kai) builds Market Mood. Inputs: `docs/01` to `docs/05`, `docs/03-architecture.md` (boxes, folders, data flow), `knowledge/software-architect/examples/api-contracts.md` (JSON contracts, including 401/403), `docs/decisions.md` (D1 to D12 accepted; D13 to D16 proposed). Security source of truth: `docs/04-agent-console-and-security.md` (Vera); where any file disagrees with it on auth, docs/04 wins.
+How the orchestrator (Kai) builds Market Mood. Inputs: `docs/01` to `docs/05`, `docs/03-architecture.md` (boxes, folders, data flow), `knowledge/software-architect/examples/api-contracts.md` (JSON contracts, including 401/403), `docs/decisions.md` (D1 to D16 accepted). Security source of truth: `docs/04-agent-console-and-security.md` (Vera); where any file disagrees with it on auth, docs/04 wins.
 
 Rule from `.claude/skills/team-workflow`: every expert whose inputs are ready runs in the same wave; every output is reviewed by at least one other expert before it is accepted; hand-offs go through the orchestrator only.
 
