@@ -16,8 +16,12 @@ describe('bands', () => {
   ];
   for (const [target, verdict] of cases) {
     test(`score ${target} is ${verdict}`, () => {
-      const dp = (target - 50) / 6; // neutral range and gap
-      const r = scoreMood({ quote: dpQuote(dp) });
+      // dp*6 is clamped to +/-30, so edges 19 and 81+ need the gap term (clamped +/-5) as well.
+      const move = Math.max(-30, Math.min(30, target - 50));
+      const dp = move / 6;
+      const rest = target - 50 - move; // -1 for 19
+      const o = 100 + rest / 2; // gap% * 2 = rest
+      const r = scoreMood({ quote: q({ dp, c: 100, h: 102, l: 98, o, pc: 100 }) });
       assert.equal(r.score, target);
       assert.equal(r.verdict, verdict);
     });
@@ -32,13 +36,13 @@ describe('clamps', () => {
   test('score never exceeds 100 or goes below 0', () => {
     const up = scoreMood({
       quote: q({ dp: 100, c: 200, h: 200, l: 100, o: 300, pc: 100 }),
-      metric: { metric: { '52WeekHigh': 200, '52WeekLow': 100 } },
+      metric: { '52WeekHigh': 200, '52WeekLow': 100 },
       recommendation: reco({ strongBuy: 10 }),
     });
     assert.ok(up.score <= 100 && up.score >= 0);
     const down = scoreMood({
       quote: q({ dp: -100, c: 50, h: 200, l: 50, o: 10, pc: 100 }),
-      metric: { metric: { '52WeekHigh': 200, '52WeekLow': 50 } },
+      metric: { '52WeekHigh': 200, '52WeekLow': 50 },
       recommendation: reco({ strongSell: 10 }),
     });
     assert.ok(down.score <= 100 && down.score >= 0);
@@ -74,7 +78,7 @@ describe('missing data', () => {
     assert.equal(r2.score, 50);
   });
   test('52-week high == low is skipped', () => {
-    const r = scoreMood({ quote: q(), metric: { metric: { '52WeekHigh': 100, '52WeekLow': 100 } } });
+    const r = scoreMood({ quote: q(), metric: { '52WeekHigh': 100, '52WeekLow': 100 } });
     assert.ok(Number.isFinite(r.score));
     assert.equal(r.score, 50);
   });
@@ -98,7 +102,7 @@ describe('missing data', () => {
     assert.equal(r.score, 55);
   });
   test('52-week position term', () => {
-    const r = scoreMood({ quote: q({ c: 100 }), metric: { metric: { '52WeekHigh': 100, '52WeekLow': 50 } } });
+    const r = scoreMood({ quote: q({ c: 100 }), metric: { '52WeekHigh': 100, '52WeekLow': 50 } });
     assert.equal(r.score, 55); // pos 1 -> +5
   });
 });
@@ -107,7 +111,7 @@ describe('reasons', () => {
   test('max 4, sorted by absolute impact, plain strings', () => {
     const r = scoreMood({
       quote: q({ dp: 2.1, c: 101, h: 101, l: 99, o: 101.5, pc: 100 }),
-      metric: { metric: { '52WeekHigh': 101, '52WeekLow': 80 } },
+      metric: { '52WeekHigh': 101, '52WeekLow': 80 },
       recommendation: reco({ strongBuy: 10 }),
     });
     assert.ok(r.reasons.length <= 4 && r.reasons.length >= 1);
