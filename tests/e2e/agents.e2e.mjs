@@ -84,8 +84,8 @@ for (const profile of profileNames) {
         assert.deepEqual(state.calls.chat.at(-1).body.agent, "finnhub-integrator");
         // proposal card and diff
         assert.match(await page.locator("#proposal-card").innerText(), /Proposed change[\s\S]*Make the Watchlist heading bigger[\s\S]*Nothing is changed yet\./);
-        assert.ok((await page.locator("#review-sheet").innerText()).includes("+h1 { font-size: 34px; }"));
-        assert.ok((await page.locator("#review-sheet").innerText()).includes("-h1 { font-size: 28px; }"));
+        assert.ok((await page.locator("#review-sheet").textContent()).includes("+h1 { font-size: 34px; }"));
+        assert.ok((await page.locator("#review-sheet").textContent()).includes("-h1 { font-size: 28px; }"));
         // confirm dialog: safe default focus
         assert.match(await page.locator("#confirm-dialog").innerText(), /Commit 2 files to main\?/);
         assert.match(await page.locator("#confirm-dialog").innerText(), /Netlify will redeploy the live app in about a minute\./);

@@ -137,7 +137,7 @@ function renderList() {
   $("agent-list-empty").hidden = state.agents.length > 0;
   for (const a of state.agents) {
     const persona = String(a.persona || a.name);
-    const btn = el("button", { cls: "card agent-card", attrs: { type: "button", "data-agent": String(a.name), "aria-label": `Chat with ${persona}, ${a.description}` } }, [
+    const btn = el("button", { cls: "card agent-card", attrs: { type: "button", "data-agent": String(a.name), "aria-label": `Chat with ${persona}, ${a.description}. Model: ${a.model}. ${a.knowledge ?? ""}`.trim() } }, [
       el("span", { cls: "t-headline", text: persona }),
       el("span", { cls: "t-body", text: String(a.description ?? "") }),
       el("span", { cls: "t-footnote", text: `Model: ${a.model}` }),

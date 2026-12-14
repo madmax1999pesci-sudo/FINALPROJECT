@@ -31,7 +31,7 @@ for (const profile of profileNames) {
         const row = page.locator('#watchlist [data-symbol="AAPL"]');
         await row.waitFor();
         assert.match((await page.evaluate(() => localStorage.getItem("mm.watchlist"))) ?? "", /AAPL/);
-        assert.match(await page.locator("#status").innerText(), /added to your watchlist\./);
+        await page.waitForFunction(() => /added to your watchlist\./.test(document.querySelector("#status").textContent)); // announce() sets text after 60 ms
         assert.equal(await page.locator("#search-input").inputValue(), "", "search box is cleared after adding");
         assert.ok(await page.locator("#disclaimer").isVisible(), "disclaimer shown when the list has rows");
         assert.equal((await page.locator("#disclaimer").innerText()).trim(), "For information only. Not financial advice.");

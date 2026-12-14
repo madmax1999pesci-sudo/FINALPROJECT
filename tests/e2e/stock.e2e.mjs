@@ -21,7 +21,7 @@ for (const profile of profileNames) {
         assert.equal(await meter.getAttribute("aria-valuemin"), "0");
         assert.equal(await meter.getAttribute("aria-valuemax"), "100");
         assert.equal((await page.locator("#verdict").innerText()).trim(), "Strong day");
-        const reasons = (await page.locator("#reasons li").allInnerTexts()).map((t) => t.trim());
+        const reasons = (await page.locator("#reasons li > span:last-child").allInnerTexts()).map((t) => t.trim());
         assert.deepEqual(reasons, ["Most analysts rate it Buy", "Up 1.6% today"]);
         assert.match(await page.locator("#asof").innerText(), /^As of /);
         assert.equal((await page.locator("#disclaimer").innerText()).trim(), DISCLAIMER);
