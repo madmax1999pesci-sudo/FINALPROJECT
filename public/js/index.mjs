@@ -257,4 +257,4 @@ if (items.length) {
 }
 window.addEventListener("online", () => { if (items.length) loadAll(true); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && navigator.onLine && items.length) loadAll(); });
-if (location.hash === "#search") input.focus();
+if (location.hash === "#search-input" || location.hash === "#search") input.focus(); // stock.html links to #search-input

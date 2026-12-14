@@ -296,7 +296,7 @@ Approve errors (each keeps the dialog open, `role="alert"`, with what to do):
 | Status / body | Copy | Buttons |
 |---|---|---|
 | `404 proposal_not_found` (missing, expired, used, or another user's) | `This proposal is no longer available. Ask <Penny> to propose it again.` | `Close` |
-| `409 main_moved` | `main changed since this proposal. Ask the agent to propose again.` (proposal is kept server-side, so also offer) | `Try Again`, `Close` |
+| `409 main_moved` | `The main branch changed after this proposal was made. Nothing was changed. Try again, or ask <persona> to propose it again.` (proposal is kept server-side, so also offer) | `Try Again`, `Close` |
 | `422 invalid_proposal` | `This proposal didn't pass the safety check. Ask <Penny> to propose it again.` | `Close` |
 | `422 invalid_paths` | `This proposal changes files agents may not edit. Ask <Penny> for a different change.` then the list of `paths` returned, one per line (text only) | `Close` |
 | `429 rate_limited` | `You've reached the limit of 10 approvals a day. Try again tomorrow.` | `Close` |

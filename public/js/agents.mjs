@@ -439,7 +439,7 @@ async function commit() {
     return;
   }
   if (r.status === 404) { finishCard(entry, `This proposal is no longer available. Ask ${persona} to propose it again.`); return approveError(`This proposal is no longer available. Ask ${persona} to propose it again.`); }
-  if (r.status === 409) return approveError("main changed since this proposal. Ask the agent to propose again.", { retry: true });
+  if (r.status === 409) return approveError(`The main branch changed after this proposal was made. Nothing was changed. Try again, or ask ${persona} to propose it again.`, { retry: true });
   if (r.status === 422 && err === "invalid_paths") return approveError(`This proposal changes files agents may not edit. Ask ${persona} for a different change.`, { paths: Array.isArray(r.data?.paths) ? r.data.paths : [] });
   if (r.status === 422) return approveError(`This proposal didn't pass the safety check. Ask ${persona} to propose it again.`);
   if (r.status === 429) return approveError("You've reached the limit of 10 approvals a day. Try again tomorrow.");

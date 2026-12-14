@@ -115,7 +115,7 @@ for (const profile of profileNames) {
 
     const approveErrors = [
       ["404 proposal_not_found", 404, { error: "proposal_not_found" }, "This proposal is no longer available. Ask Penny to propose it again."],
-      ["409 main_moved", 409, { error: "main_moved" }, "main changed since this proposal. Ask the agent to propose again."],
+      ["409 main_moved", 409, { error: "main_moved" }, "The main branch changed after this proposal was made. Nothing was changed. Try again, or ask Penny to propose it again."],
       ["422 invalid_proposal", 422, { error: "invalid_proposal" }, "This proposal didn't pass the safety check. Ask Penny to propose it again."],
       ["422 invalid_paths", 422, { error: "invalid_paths", paths: ["public/vendor/evil.js"] }, "This proposal changes files agents may not edit. Ask Penny for a different change."],
       ["429 rate_limited", 429, { error: "rate_limited" }, "You've reached the limit of 10 approvals a day. Try again tomorrow."],
