@@ -12,12 +12,12 @@ beforeEach(() => { router = mockFetch([]); });
 afterEach(() => router.restore());
 
 describe('GET /api/config', () => {
-  test('200 with url + publishable key and Cache-Control public, max-age=300', async () => {
+  test('200 with url + publishable key and Cache-Control no-store', async () => {
     setEnv({ SUPABASE_URL: URL_OK, SUPABASE_PUBLISHABLE_KEY: KEY_OK });
     const res = await get();
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { supabaseUrl: URL_OK, supabasePublishableKey: KEY_OK });
-    assert.equal(res.headers.get('cache-control'), 'public, max-age=300');
+    assert.equal(res.headers.get('cache-control'), 'no-store');
     assert.equal(router.calls.length, 0);
   });
 

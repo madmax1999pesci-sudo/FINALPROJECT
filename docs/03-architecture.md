@@ -122,7 +122,7 @@ netlify.toml
 
 **Netlify Blobs stores:** `finnhub-cache` (D8), rate-limit counters, `agent-proposals` (D16).
 
-**Config delivery:** `GET /api/config` (function `config.mjs`) rather than a committed `public/config.json`: the values come from Netlify env vars (one source of truth, change projects without a commit). It uses an **allow-list**: unless both vars are set and `SUPABASE_PUBLISHABLE_KEY` **starts with `sb_publishable_`**, it answers `500 {"error":"misconfigured"}` and never echoes the value. A deny-list on `sb_secret_` is not enough: a legacy `service_role` key starts with `eyJ` and would be served to everyone, bypassing RLS (docs/04 `GET /api/config`, T3). Response `Cache-Control: public, max-age=300`. Only `login.html` and `agents.html` call it.
+**Config delivery:** `GET /api/config` (function `config.mjs`) rather than a committed `public/config.json`: the values come from Netlify env vars (one source of truth, change projects without a commit). It uses an **allow-list**: unless both vars are set and `SUPABASE_PUBLISHABLE_KEY` **starts with `sb_publishable_`**, it answers `500 {"error":"misconfigured"}` and never echoes the value. A deny-list on `sb_secret_` is not enough: a legacy `service_role` key starts with `eyJ` and would be served to everyone, bypassing RLS (docs/04 `GET /api/config`, T3). Response `Cache-Control: no-store`. Only `login.html` and `agents.html` call it.
 
 ## Environment variables
 Full table with secret flags: docs/04-agent-console-and-security.md.

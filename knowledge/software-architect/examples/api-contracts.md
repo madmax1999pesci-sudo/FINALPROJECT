@@ -22,7 +22,7 @@ News headlines, summaries and sources are untrusted text: the browser renders th
 
 ## Config (public)
 
-`GET /api/config` (no auth) → 200, `Cache-Control: public, max-age=300`
+`GET /api/config` (no auth) → 200, `Cache-Control: no-store` (tiny call; a rotated key takes effect immediately)
 ```json
 { "supabaseUrl": "https://<project>.supabase.co", "supabasePublishableKey": "sb_publishable_..." }
 ```

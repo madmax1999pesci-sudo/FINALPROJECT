@@ -318,6 +318,7 @@ describe("public/js/auth.mjs", async () => {
     },
   };
   const savedLocation = globalThis.location;
+  const realFetch = globalThis.fetch;
 
   beforeEach(async () => {
     assigned = [];
@@ -376,7 +377,7 @@ describe("public/js/auth.mjs", async () => {
       assert.equal(assigned.length, 0, "no redirect on 503");
       assert.ok(!calls.some((c) => c[0] === "signOut"), "no sign-out on 503");
     } finally {
-      delete globalThis.fetch;
+      globalThis.fetch = realFetch;
     }
   });
 
@@ -388,7 +389,7 @@ describe("public/js/auth.mjs", async () => {
       assert.ok(calls.some((c) => c[0] === "signOut"));
       assert.deepEqual(assigned, [`/login.html?next=${encodeURIComponent("/agents.html?a=1")}`]);
     } finally {
-      delete globalThis.fetch;
+      globalThis.fetch = realFetch;
     }
   });
 });

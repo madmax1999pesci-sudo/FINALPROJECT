@@ -35,7 +35,7 @@
   --secondary-label: #3c3c43;         /* 10.8:1 on surface */
   --separator: rgba(60, 60, 67, 0.29);
   --track: #e5e5ea;                   /* decorative dial track */
-  --up: #1a7f37;                      /* 5.08:1 on white (#34c759 is 2.22:1, fails) */
+  --up: #1a7b35;                      /* 5.35:1 on white, 4.79 on --bg, 4.71 on --up-bg (#34c759 is 2.22:1, fails) */
   --down: #c4271d;                    /* 5.7:1 on white */
   --flat: #3c3c43;
   --warn: #a15c00;                    /* 5.2:1 on white; "Weak day" and stale banner text */
