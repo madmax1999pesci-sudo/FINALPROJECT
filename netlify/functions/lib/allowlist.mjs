@@ -1,7 +1,7 @@
 // Server-side allow-list for files an agent may commit. Used at chat time (before a proposal is
 // stored) AND again at Approve time (docs/04 rule 5; docs/03 "Proposals and Approve").
 // Base: knowledge/security-engineer/examples/path-allowlist.mjs (Vera), plus the deny entries in
-// docs/04 rule 5 (public/_headers, public/vendor/**, .env*, "..") and the skill secure-by-design
+// docs/04 rule 5 (public/_headers, public/_redirects, public/vendor/**, .claude/settings*.json, .env*, "..") and the skill secure-by-design
 // rule 6 (absolute paths, a leading "." segment other than .claude).
 
 export const MAX_FILES = 10;
@@ -17,6 +17,8 @@ const DENY = [
   /(^|\/)\.env/,
   /(^|\/)_headers$/, // public/_headers (and any _headers file)
   /^public\/vendor\//, // vendored libraries such as supabase-js
+  /^\.claude\/settings[^/]*\.json$/, // Claude Code permission settings (D22)
+  /^public\/_redirects$/, // Netlify redirect rules: could reroute /api/* (D22)
 ];
 
 // Same patterns as knowledge/security-engineer/examples/secret-scan.mjs, plus a JWT shape.

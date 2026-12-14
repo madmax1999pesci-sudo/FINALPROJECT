@@ -58,8 +58,8 @@ export function readEnv(name) {
   return typeof p === "string" ? p : "";
 }
 
-/** Kill switch (docs/04 rule 11). Fails closed: only the exact value "true" enables agents. */
-export const agentsEnabled = () => readEnv("AGENTS_ENABLED").trim().toLowerCase() === "true";
+/** Kill switch (docs/04 rule 11, D17). Fails closed: only the exact value "true" enables agents. */
+export const agentsEnabled = () => readEnv("AGENTS_ENABLED") === "true";
 
 export const NO_STORE = { "Cache-Control": "no-store" };
 export const reply = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { ...NO_STORE, ...headers } });

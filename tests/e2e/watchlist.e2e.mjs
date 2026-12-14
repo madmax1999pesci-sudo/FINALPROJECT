@@ -42,7 +42,7 @@ for (const profile of profileNames) {
         await row.locator(".remove-button").click();
         assert.equal(await row.count(), 0);
         await page.locator("#undo-remove").waitFor();
-        assert.match(await page.locator("#status").innerText(), /removed\./);
+        await page.waitForFunction(() => /removed\./.test(document.querySelector("#status").textContent)); // announce() is async (60 ms)
         await page.locator("#undo-remove").click();
         await row.waitFor();
         await row.locator(".remove-button").click();

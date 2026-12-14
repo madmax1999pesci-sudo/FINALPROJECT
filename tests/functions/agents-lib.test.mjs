@@ -14,7 +14,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 
 describe('allow-list (docs/04 rule 5)', () => {
   const allowed = ['public/index.html', 'public/js/agents.mjs', 'src/shared/score.mjs', 'netlify/functions/stock.mjs', 'docs/x.md', 'knowledge/a/b.md', '.claude/agents/x.md', 'tests/unit/x.test.mjs'];
-  const denied = ['public/vendor/x', 'public/vendor/supabase-js-2.120.0.mjs', 'public/_headers', 'netlify.toml', 'package.json', 'package-lock.json',
+  const denied = ['.claude/settings.json', '.claude/settings.local.json', 'public/_redirects', 'public/vendor/x', 'public/vendor/supabase-js-2.120.0.mjs', 'public/_headers', 'netlify.toml', 'package.json', 'package-lock.json',
     'supabase/migrations/x.sql', '.github/workflows/a.yml', '.env', 'public/.env.local', '../x', 'public/../netlify.toml', 'public/./x', '/etc/passwd',
     'public//x', 'public\\x', 'README.md', 'scripts/build-agents.mjs', 'public/a b', 'public/x?y', '.git/config', 'public/.well-known/x', 'x'.repeat(201), '', null];
   for (const p of allowed) test(`allows ${p}`, () => assert.equal(checkPath(p), null));
@@ -140,6 +140,12 @@ describe('GET /api/agents', () => {
     assert.equal(res.headers.get('cache-control'), 'no-store');
     const { agents } = await res.json();
     for (const a of agents) assert.deepEqual(Object.keys(a).sort(), ['description', 'knowledge', 'knowledgeFiles', 'model', 'name', 'persona']);
+  });
+  for (const v of ['TRUE', 'True', ' true', 'true ', '1', 'yes', '']) test(`kill switch: AGENTS_ENABLED=${JSON.stringify(v)} -> 503 (only exact "true" enables, D17)`, async () => {
+    setEnv({ SUPABASE_URL: SB, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_TESTKEY0000000000000000', AGENTS_ENABLED: v });
+    const { default: list } = await import('../../netlify/functions/agents-list.mjs');
+    const res = await call(list, 'http://localhost/api/agents', { headers: { authorization: 'Bearer tok' } });
+    assert.equal(res.status, 503);
   });
   test('kill switch -> 503 agents_disabled after auth', async () => {
     setEnv({ SUPABASE_URL: SB, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_TESTKEY0000000000000000', AGENTS_ENABLED: 'false' });
