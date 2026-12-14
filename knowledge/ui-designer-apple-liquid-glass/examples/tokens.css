@@ -1,0 +1,20 @@
+/* Worked example: Market Mood design tokens. Contrast verified with
+   knowledge/accessibility-tester/examples/contrast.mjs (2026-12-14). */
+:root {
+  color-scheme: light dark;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --bg: #f2f2f7;  --surface: #ffffff;  --label: #1c1c1e;  --secondary-label: #3c3c43;
+  --up: #1a7f37;   /* 5.08:1 on white - PASS (system green #34c759 is 2.22:1 - FAIL for text) */
+  --down: #c4271d; --flat: #3c3c43;
+  --glass: rgba(255, 255, 255, 0.72); --glass-border: rgba(0, 0, 0, 0.08);
+  --radius: 20px; --tap: 44px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0d12; --surface: #1c1c1e; --label: #f5f5f7; --secondary-label: #c7c7cc;
+          --up: #30d158; /* 9.61:1 */ --down: #ff6961; /* 6.89:1 */ --flat: #c7c7cc;
+          --glass: rgba(28, 28, 30, 0.72); --glass-border: rgba(255, 255, 255, 0.10); }
+}
+.glass { background: var(--glass); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+         border: 1px solid var(--glass-border); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--surface); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .glass { background: var(--surface); backdrop-filter: none; } }

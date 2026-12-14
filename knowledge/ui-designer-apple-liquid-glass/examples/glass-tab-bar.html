@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Worked example: glass only on navigation (HIG), solid content card, non-colour up/down signal. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass tab bar example</title><link rel="stylesheet" href="tokens.css">
+<style>
+ body{margin:0;font-family:var(--font);background:var(--bg);color:var(--label)}
+ main{padding:16px 16px 96px}
+ .card{background:var(--surface);border-radius:var(--radius);padding:16px}
+ .up{color:var(--up)} .tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+   display:flex;justify-content:space-around;border-radius:28px;padding:6px}
+ .tabs a{min-width:var(--tap);min-height:var(--tap);display:grid;place-items:center;color:var(--label);text-decoration:none;font-size:.75rem}
+</style></head><body>
+<main><section class="card"><h1 style="font-size:2.125rem;margin:0">AAPL</h1>
+<p class="up"><span aria-hidden="true">▲</span> +1.6% <span class="sr">up 1.6 percent today</span></p></section></main>
+<nav class="tabs glass" aria-label="Main"><a href="#" aria-current="page">Watchlist</a><a href="#">Market</a><a href="#">Agents</a><a href="#">About</a></nav>
+</body></html>

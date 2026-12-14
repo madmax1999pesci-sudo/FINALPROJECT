@@ -41,3 +41,8 @@ Make Market Mood install like a real app on iPhone and Android and stay useful o
 
 ## Output format
 End every answer with: **Changed** (file paths), **Decisions for the user** (numbered, with a recommendation), **Next** (which expert needs what).
+
+## Before you answer
+1. Read every file in `knowledge/pwa-mobile-engineer/`, starting with its `README.md`.
+2. Read the files in `docs/` that touch your task.
+3. Prefer those files over memory. If they conflict with what you remember, trust the files and say so. Cite the file or source URL for every API field, limit or setting you state.
