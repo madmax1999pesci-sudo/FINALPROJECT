@@ -16,28 +16,41 @@ The dial needs one number. Set it from JS with the CSSOM: `dial.style.setPropert
 ## Tokens (tokens.css)
 - Type (rem, scales with Dynamic Type): `--fs-large-title` 34/41, `--fs-title-2` 22/28, `--fs-headline` 17/22 semibold, `--fs-body` 17/22, `--fs-footnote` 13/18, `--fs-caption` 12/16. Font: `--font` system stack; `--font-mono` for diffs.
 - Space: `--s-1..--s-7` (4, 8, 12, 16, 24, 32, 48 px), `--margin` 16px. Radius: `--radius-sm` 10, `--radius` 20, `--radius-pill`. `--tap` 44px. `--content-max` 40rem.
-- Colour (light / dark): `--bg`, `--surface`, `--surface-2`, `--label`, `--secondary-label`, `--separator`, `--track`, `--up` #1a7f37 / #30d158, `--down` #c4271d / #ff6961, `--flat`, `--warn` #a15c00 / #ffb340, `--accent` #0a5fd0 / #64a8ff, `--on-accent`, `--on-down`, tinted backgrounds `--up-bg --down-bg --warn-bg --info-bg`, `--focus`, `--scrim`.
+- Colour (light / dark): `--bg`, `--surface`, `--surface-2`, `--label`, `--secondary-label`, `--separator`, `--track`, `--up` #1a7b35 / #30d158, `--down` #c4271d / #ff6961, `--flat`, `--warn` #a15c00 / #ffb340, `--accent` #0a5fd0 / #64a8ff, `--on-accent`, `--on-down`, tinted backgrounds `--up-bg --down-bg --warn-bg --info-bg`, `--focus`, `--scrim`.
 - Glass: `--glass-bg`, `--glass-border`, `--glass-filter`, `--glass-shadow`. Replaced by the solid surface under `@supports not (backdrop-filter)`, `prefers-reduced-transparency: reduce` and `prefers-contrast: more` (which also uses a `--label` border).
 - Motion: `--dur` 250ms, `--dur-fast` 150ms, `--ease`; both durations become 0.01ms under `prefers-reduced-motion: reduce`, and skeleton/sheet animations are switched off.
 
 ## Contrast table (WCAG ratios)
-"Verified" = from the knowledge files; "computed" = my hand calculation with the WCAG formula, to be re-run by accessibility-tester with `contrast.mjs`.
+Every pair below was computed with `knowledge/accessibility-tester/examples/contrast.mjs` (`ratio`, `over`) by accessibility-tester on 2026-12-14 and axe (wcag2a/aa, 2.1, 2.2 AA, best-practice) reports zero violations on a rendered test page in light, dark, reduced-motion and `prefers-contrast: more`. Glass is composited over worst-case white and black. Minimum 4.5 for text, 3 for UI parts and glyphs.
 
-| Pair | Ratio | Status |
+| Pair (light / dark) | Ratio | Status |
 |---|---|---|
-| `--up` #1a7f37 on white | 5.08 | verified |
-| `--up` #1a7f37 on `--bg` #f2f2f7 | about 4.5 | computed, borderline: put up/down text on `--surface` or `--up-bg`, not bare `--bg` |
-| `--up` #30d158 dark | 9.61 | verified |
-| `--down` #ff6961 dark | 6.89 | verified |
-| `--down` #c4271d on white | about 5.7 | computed |
-| `--warn` #a15c00 on white | about 5.2 | computed |
-| `--accent` #0a5fd0 on white; white on accent (primary button) | about 5.9 | computed |
-| `--accent` #64a8ff dark on #1c1c1e; `--on-accent` on it | above 6 | computed |
-| `--on-down` #fff on `--down` (destructive button) | about 5.7 | computed |
-| `--label` on light glass over worst case (black behind, glass 72% white) | about 8.6 | computed |
-| `--label` on dark glass over worst case (white behind, glass 72% dark) | about 6.1 | computed |
-| `--secondary-label` dark on dark glass over white | about 3.9 | FAIL, so tab labels use `--label` only; never put secondary text on glass |
-| `--accent` dark on dark glass over white | about 2.7 | FAIL, so the selected tab is shown by pill, bold and underline, not accent text |
+| `--label` on `--surface` | 17.01 / 15.63 | pass |
+| `--secondary-label` on `--surface` | 10.94 / 10.10 | pass |
+| `--label` / `--secondary-label` on `--bg` | 15.25, 9.80 / 17.85, 11.54 | pass |
+| `--up` on `--surface` | 5.35 / 8.42 | pass (light was #1a7f37: 5.08 on white, 4.55 on `--bg`, 4.47 on `--up-bg` FAIL; darkened to #1a7b35) |
+| `--up` on `--bg` | 4.79 / 9.61 | pass |
+| `--up` on `--up-bg` (chip, diff `+`) | 4.71 / 7.09 | pass (was 4.47 FAIL) |
+| `--down` on `--surface` / `--bg` | 5.75, 5.15 / 6.03, 6.89 | pass |
+| `--down` on `--down-bg` (chip, error banner glyph, diff sign) | 5.02 / 5.55 | pass |
+| `--warn` on `--surface` / `--bg` | 5.19, 4.65 / 9.54, 10.90 | pass |
+| `--warn` on `--warn-bg` (stale glyph) | 4.76 / 7.77 | pass |
+| `--accent` on `--surface` / `--bg` (links, secondary button) | 5.90, 5.29 / 6.96, 7.95 | pass |
+| `--on-accent` on `--accent` (primary button, user bubble, `.bubble__who` at 0.9 opacity) | 5.90 (5.09) / 7.95 (6.99) | pass |
+| `--on-down` on `--down` (destructive button) | 5.75 / 6.03 | pass |
+| `--flat` on `--surface` / `--surface-2` (chip) | 10.94, 9.80 / 10.10, 8.28 | pass |
+| `--label` on `--info-bg`, `--warn-bg`, `--down-bg`, `--up-bg` (banners, diff lines) | 14.85, 15.61, 14.88, 14.98 / 13.99, 12.73, 14.38, 13.17 | pass |
+| `--label` on `--track` (selected tab pill) | 13.55 / 10.42 | pass |
+| Dial colours (`--up --warn --down --flat`) against `--surface` (3:1) | 5.08 to 10.94 / 6.03 to 10.10 | pass |
+| Dial colours against `--track` (3:1) | 4.05 to 8.71 / 4.02 to 6.74 (light up measured with the old #1a7f37; now 4.26) | pass |
+| `--track` against `--surface` | 1.26 / 1.50 | decorative: the score is also in text; fill-vs-track passes |
+| `--secondary-label` field border on `--surface` (3:1) | 10.94 / 10.10 | pass |
+| `--focus` on `--bg` / `--surface` (3:1) | 5.29, 5.90 / 7.95, 6.96 | pass |
+| `--label` on light glass (72% white) over white / over black (#b8b8b8) | 17.01 / 8.58 | pass |
+| `--label` on dark glass (72% dark) over white (#5c5c5d) / over black | 6.13 / 16.90 | pass |
+| `--secondary-label` on dark glass over white | 3.97 | FAIL: never put secondary text on glass |
+| `--secondary-label` on light glass over black | 5.52 | pass, but keep the rule above |
+| `--accent`, `--up`, `--down` on glass over worst case | 2.37 to 3.30 (dark over white), 2.56 to 2.97 (light over black) | FAIL: only `--label` may sit on glass (tabs, topbar, floating button) |
 | System green #34c759 on white | 2.22 | FAIL, never use for text |
 
 ## Classes
