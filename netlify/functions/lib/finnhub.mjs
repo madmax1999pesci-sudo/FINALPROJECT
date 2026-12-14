@@ -13,12 +13,12 @@ function apiKey() {
   return globalThis.process?.env?.FINNHUB_API_KEY || "";
 }
 
-function fail(status, code) { const e = new Error(code); e.status = status; e.code = code; return e; }
+function fail(status, code, reason) { const e = new Error(code); e.status = status; e.code = code; if (reason) e.reason = reason; return e; }
 
 // Returns { data, stale, at }. Throws errors with .status/.code (misconfigured 500, rate_limited 503, upstream_error 502).
 export async function finnhub(path, params = {}, { now = () => Date.now() } = {}) {
   const key = apiKey();
-  if (!key) throw fail(500, "misconfigured");
+  if (!key) throw fail(500, "misconfigured", "missing_key");
   const qs = new URLSearchParams(params).toString(); // encodes every value
   const cacheKey = `${path}:${qs}`;
   const cache = getCache("finnhub-cache");
@@ -42,7 +42,8 @@ export async function finnhub(path, params = {}, { now = () => Date.now() } = {}
   }
   if (!res.ok) {
     if (hit) return { data: hit.data, stale: true, at: hit.at };
-    throw fail(res.status === 401 || res.status === 403 ? 500 : 502, res.status === 401 || res.status === 403 ? "misconfigured" : "upstream_error");
+    const rejected = res.status === 401 || res.status === 403;
+    throw rejected ? fail(500, "misconfigured", "key_rejected") : fail(502, "upstream_error");
   }
   let data;
   try { data = await res.json(); } catch { throw fail(502, "upstream_error"); }

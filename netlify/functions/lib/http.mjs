@@ -18,6 +18,8 @@ export function errorResponse(err) {
   const status = err && err.status ? err.status : 502;
   const code = err && err.code ? err.code : "upstream_error";
   const headers = status === 503 && code === "rate_limited" ? { "retry-after": "60" } : {};
+  // Owner diagnostics only: which setup problem, never the key or upstream text.
+  if (err && (err.reason === "missing_key" || err.reason === "key_rejected")) headers["x-mm-reason"] = err.reason;
   return errorBody(code, status, headers);
 }
 
