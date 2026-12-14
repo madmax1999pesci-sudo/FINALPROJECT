@@ -1,8 +1,10 @@
 -- =============================================================================
 -- pgTAP tests for public.profiles: grants, RLS policy and the sign-up trigger
 -- =============================================================================
--- STATUS: NOT EXECUTED. Written and reviewed by hand; there is no Postgres in
--- the build sandbox. Run it before trusting it.
+-- STATUS: executed 2026-12-14 on PostgreSQL 16.15 + pgTAP 1.3.2 in a local
+-- Supabase-like harness (roles, auth.users, auth.uid() approximated; see
+-- docs/05-testing-and-accessibility.md, "Auth and database"): 27 of 27 ok.
+-- Not yet run with the real Supabase CLI (`supabase test db`).
 --
 -- How to run (on your computer, needs Docker and the Supabase CLI):
 --   supabase start        # starts a local Supabase and applies supabase/migrations/
