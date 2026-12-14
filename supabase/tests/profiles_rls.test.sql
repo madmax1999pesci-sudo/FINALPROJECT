@@ -65,10 +65,12 @@ select ok(
   'authenticated has no column-level insert/update grant on role'
 );                                                                                                   -- 6
 
-select results_eq(
-  $$select p.cmd::text, p.roles::text[] from pg_catalog.pg_policies p
-    where p.schemaname = 'public' and p.tablename = 'profiles'$$,
-  $$values ('SELECT'::text, array['authenticated']::text[])$$,
+select ok(
+  (select count(*) from pg_catalog.pg_policies p
+    where p.schemaname = 'public' and p.tablename = 'profiles') = 1
+  and exists (select 1 from pg_catalog.pg_policies p
+    where p.schemaname = 'public' and p.tablename = 'profiles'
+      and p.cmd = 'SELECT' and p.roles = array['authenticated']::name[]),
   'exactly one policy on profiles: SELECT for authenticated'
 );                                                                                                   -- 7
 
