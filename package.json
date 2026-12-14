@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/check-headers.mjs && node scripts/build-agents.mjs",
+    "serve": "node scripts/serve-local.mjs",
     "vendor": "node scripts/vendor-supabase.mjs",
     "test": "node --test \"tests/unit/**/*.test.mjs\" \"tests/functions/**/*.test.mjs\"",
     "e2e": "node --test \"tests/e2e/**/*.e2e.mjs\""
