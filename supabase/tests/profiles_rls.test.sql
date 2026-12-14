@@ -1,9 +1,10 @@
 -- =============================================================================
 -- pgTAP tests for public.profiles: grants, RLS policy and the sign-up trigger
 -- =============================================================================
--- STATUS: executed 2026-12-14 on PostgreSQL 16.15 + pgTAP 1.3.2 in a local
+-- STATUS: executed 2026-12-14 on PostgreSQL 16 + pgTAP 1.3.2 in a local
 -- Supabase-like harness (roles, auth.users, auth.uid() approximated; see
--- docs/05-testing-and-accessibility.md, "Auth and database"): 27 of 27 ok.
+-- docs/05-testing-and-accessibility.md, "Auth and database"): 37 of 37 ok,
+-- after running the migration twice.
 -- Not yet run with the real Supabase CLI (`supabase test db`).
 --
 -- How to run (on your computer, needs Docker and the Supabase CLI):
@@ -25,7 +26,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(37);
 
 -- Two test accounts. Inserting into auth.users fires our trigger, which must
 -- create one profile row for each (role 'user', email copied).
@@ -204,6 +205,88 @@ select is_empty(
   $$select * from public.profiles where id = '22222222-2222-2222-2222-222222222222'$$,
   'deleting an auth user deletes their profile'
 );                                                                                                   -- 27
+
+
+
+-- -----------------------------------------------------------------------------
+-- Leftover policies: no policy may open every row. A quickstart policy such as
+-- "Public profiles are viewable by everyone" has the condition "true"; the
+-- migration drops every policy it did not create. (Test 7 counts policies;
+-- this one names the dangerous shape directly.)
+-- -----------------------------------------------------------------------------
+select ok(
+  not exists (
+    select 1 from pg_catalog.pg_policies p
+    where p.schemaname = 'public' and p.tablename = 'profiles'
+      and (p.qual is null or btrim(p.qual, ' ()') = 'true'
+           or p.with_check is not null)
+  ),
+  'no policy on profiles uses "true", lacks a condition, or allows writes'
+);                                                                                                   -- 28
+
+
+-- -----------------------------------------------------------------------------
+-- The role column and its rule (Block 1 of the migration)
+-- -----------------------------------------------------------------------------
+select col_type_is('public', 'profiles', 'role', 'text', 'role is text');                           -- 29
+select col_not_null('public', 'profiles', 'role', 'role can never be empty');                       -- 30
+select col_default_is('public', 'profiles', 'role', 'user'::text, 'role defaults to user');         -- 31
+select ok(
+  exists (
+    select 1 from pg_catalog.pg_constraint c
+    where c.conrelid = 'public.profiles'::regclass
+      and c.conname = 'profiles_role_check'
+      and c.contype = 'c'
+      and c.convalidated
+      and pg_catalog.pg_get_constraintdef(c.oid)
+          = 'CHECK ((role = ANY (ARRAY[''user''::text, ''super_admin''::text])))'
+  ),
+  'check constraint profiles_role_check allows exactly user and super_admin'
+);                                                                                                   -- 32
+
+
+-- -----------------------------------------------------------------------------
+-- At most one super admin (unique index profiles_one_super_admin).
+-- Run as the test runner (postgres), like the SQL Editor: even the owner
+-- cannot make a second super admin.
+-- -----------------------------------------------------------------------------
+select ok(
+  exists (
+    select 1 from pg_catalog.pg_index i
+    join pg_catalog.pg_class ic on ic.oid = i.indexrelid
+    where i.indrelid = 'public.profiles'::regclass
+      and ic.relname = 'profiles_one_super_admin'
+      and i.indisunique
+      and i.indisvalid
+      and pg_catalog.pg_get_expr(i.indpred, i.indrelid) = '(role = ''super_admin''::text)'
+  ),
+  'a unique index allows only one super_admin row'
+);                                                                                                   -- 33
+
+insert into auth.users (id, email)
+values ('33333333-3333-3333-3333-333333333333', 'third@example.com');
+
+select lives_ok(
+  $$update public.profiles set role = 'super_admin' where id = '11111111-1111-1111-1111-111111111111'$$,
+  'the owner can make the first super admin'
+);                                                                                                   -- 34
+select throws_ok(
+  $$update public.profiles set role = 'super_admin' where id = '33333333-3333-3333-3333-333333333333'$$,
+  '23505', null,
+  'a second super admin is refused by the database'
+);                                                                                                   -- 35
+select throws_ok(
+  $$insert into public.profiles (id, email, role)
+    values ('33333333-3333-3333-3333-333333333333', 'third@example.com', 'super_admin')
+    on conflict (id) do update set role = excluded.role$$,
+  '23505', null,
+  'an upsert cannot create a second super admin either'
+);                                                                                                   -- 36
+select lives_ok(
+  $$update public.profiles set role = 'user' where role = 'super_admin';
+    update public.profiles set role = 'super_admin' where id = '33333333-3333-3333-3333-333333333333'$$,
+  'moving the role (demote first, then promote) works'
+);                                                                                                   -- 37
 
 select * from finish();
 rollback;

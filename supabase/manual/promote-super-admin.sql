@@ -39,7 +39,9 @@ order by created_at;
 --   Safety guards (if any guard trips, NOTHING is changed and you see an error):
 --     - it refuses to run while the placeholder you@example.com is still there;
 --     - it refuses if another account is already super_admin (we keep exactly
---       one; see the note at the end of this file to move the role);
+--       one; see the note at the end of this file to move the role). The
+--       database enforces this too (index profiles_one_super_admin, error
+--       23505), so even a hand-typed UPDATE cannot create a second one;
 --     - it must change exactly ONE row. If the email matches no account, or
 --       more than one, everything is undone;
 --     - the account's email must be CONFIRMED (you clicked the link in the

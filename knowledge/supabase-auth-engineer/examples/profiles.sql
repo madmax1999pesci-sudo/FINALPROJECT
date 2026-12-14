@@ -1,12 +1,29 @@
--- Example: public.profiles with a role, a sign-up trigger and RLS.
--- This is a copy of the real migration, supabase/migrations/20261214000000_profiles.sql
--- (blocks 1 to 7). If the two ever differ, the migration wins: update this copy.
--- Based on supabase.com/docs/guides/auth/managing-user-data and
--- supabase.com/docs/guides/database/postgres/row-level-security (retrieved 2026-12-14).
--- Not run against a database here (no Postgres in the sandbox); tests live in
--- supabase/tests/profiles_rls.test.sql (run with: supabase test db).
--- Promotion of the first super admin: supabase/manual/promote-super-admin.sql
--- (run by hand in the SQL Editor; never from the app).
+-- =============================================================================
+-- Market Mood: public.profiles (one row per account, holds the app role)
+-- =============================================================================
+-- What this does, in plain English:
+--   1. Creates a "profiles" table with one row per signed-up person.
+--      The "role" column is either 'user' (everyone) or 'super_admin' (the owner).
+--   2. Turns on Row Level Security (RLS) so the website can only ever READ
+--      the signed-in person's OWN row, and can never add, change or delete rows.
+--   3. Adds a trigger that creates the profile row automatically at sign-up.
+--   4. Creates rows for anyone who signed up before this script was run.
+--
+-- How to run it (Supabase Dashboard > SQL Editor > New query):
+--   paste this whole file, press Run. Expected result: "Success. No rows returned."
+--   It is safe to run again: every step checks whether it was already done.
+--
+-- Nothing in this file contains a key or a password, and nothing here makes
+-- anyone a super admin. Promotion is a separate, manual step:
+--   supabase/manual/promote-super-admin.sql
+--
+-- Sources (retrieved 2026-12-14, read from the supabase/supabase docs source):
+--   https://supabase.com/docs/guides/auth/managing-user-data
+--   https://supabase.com/docs/guides/database/postgres/row-level-security
+-- Not executed here (no Postgres in the build sandbox). Tests that check it:
+--   supabase/tests/profiles_rls.test.sql  (run with: supabase test db)
+-- =============================================================================
+
 
 -- -----------------------------------------------------------------------------
 -- Block 1. The table.
@@ -65,7 +82,26 @@ grant select, insert, update, delete on table public.profiles to service_role;
 --   There is deliberately NO insert, update or delete policy.
 --   Postgres has no "create policy if not exists", so we drop it first
 --   (if it exists) and create it again; the result is the same every time.
+--   We also remove EVERY other policy on this table. If a profiles table
+--   already existed (for example from a Supabase quickstart), it may carry a
+--   policy such as "Public profiles are viewable by everyone" (using true),
+--   which would let any signed-in person read every email and role. This
+--   table belongs to Market Mood alone, so the only policy is the one below.
 -- -----------------------------------------------------------------------------
+do $$
+declare
+  pol record;
+begin
+  for pol in
+    select p.policyname
+    from pg_catalog.pg_policies p
+    where p.schemaname = 'public' and p.tablename = 'profiles'
+  loop
+    execute format('drop policy %I on public.profiles', pol.policyname);
+  end loop;
+end
+$$;
+
 drop policy if exists "Users can view their own profile" on public.profiles;
 
 create policy "Users can view their own profile"
