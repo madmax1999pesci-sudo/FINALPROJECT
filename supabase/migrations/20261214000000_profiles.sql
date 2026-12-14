@@ -82,7 +82,26 @@ grant select, insert, update, delete on table public.profiles to service_role;
 --   There is deliberately NO insert, update or delete policy.
 --   Postgres has no "create policy if not exists", so we drop it first
 --   (if it exists) and create it again; the result is the same every time.
+--   We also remove EVERY other policy on this table. If a profiles table
+--   already existed (for example from a Supabase quickstart), it may carry a
+--   policy such as "Public profiles are viewable by everyone" (using true),
+--   which would let any signed-in person read every email and role. This
+--   table belongs to Market Mood alone, so the only policy is the one below.
 -- -----------------------------------------------------------------------------
+do $$
+declare
+  pol record;
+begin
+  for pol in
+    select p.policyname
+    from pg_catalog.pg_policies p
+    where p.schemaname = 'public' and p.tablename = 'profiles'
+  loop
+    execute format('drop policy %I on public.profiles', pol.policyname);
+  end loop;
+end
+$$;
+
 drop policy if exists "Users can view their own profile" on public.profiles;
 
 create policy "Users can view their own profile"

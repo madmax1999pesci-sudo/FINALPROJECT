@@ -41,7 +41,10 @@ order by created_at;
 --     - it refuses if another account is already super_admin (we keep exactly
 --       one; see the note at the end of this file to move the role);
 --     - it must change exactly ONE row. If the email matches no account, or
---       more than one, everything is undone.
+--       more than one, everything is undone;
+--     - the account's email must be CONFIRMED (you clicked the link in the
+--       confirmation email, or you signed up with Google). An unconfirmed
+--       account could have been created by someone else typing your address.
 --   The email is matched against the login accounts (auth.users), ignoring
 --   upper/lower case, because that is the email Supabase actually signs you in with.
 --   Expected result: "Success. No rows returned." (plus a notice saying Done).
@@ -50,10 +53,19 @@ do $$
 declare
   target_email text := 'you@example.com';   -- REPLACE with your own email
   other_admins integer;
+  unconfirmed integer;
   changed integer;
 begin
   if lower(target_email) = 'you@example.com' then
     raise exception 'Replace you@example.com with your own email address first. Nothing was changed.';
+  end if;
+
+  select count(*) into unconfirmed
+  from auth.users u
+  where lower(u.email) = lower(target_email)
+    and u.email_confirmed_at is null;
+  if unconfirmed > 0 then
+    raise exception 'The account for % has not confirmed its email yet. Click the link in the confirmation email, then run this again. Nothing was changed.', target_email;
   end if;
 
   select count(*) into other_admins
@@ -69,7 +81,9 @@ begin
   update public.profiles p
   set role = 'super_admin'
   where p.id in (
-    select u.id from auth.users u where lower(u.email) = lower(target_email)
+    select u.id from auth.users u
+    where lower(u.email) = lower(target_email)
+      and u.email_confirmed_at is not null
   );
   get diagnostics changed = row_count;
 
