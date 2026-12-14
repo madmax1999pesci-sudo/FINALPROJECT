@@ -3,8 +3,8 @@
 // - Every /api/agents* call sends the Bearer token; the server (requireSuperAdmin) is the security.
 // - Agent replies, summaries, paths and diffs are untrusted: only textContent, never HTML parsing.
 // - Approve sends exactly { proposalId } and nothing else (decision D16).
-import { getSession, getClient, signOut } from "/js/auth.mjs";
-import "/js/nav.mjs"; // shared chrome (Pip): tab state, header links, service worker
+import { getSession, getClient, signOut } from "./auth.mjs";
+import "./nav.mjs"; // shared chrome (Pip): tab state, header links, service worker
 
 const $ = (id) => document.getElementById(id);
 const LOGIN = "login.html?next=agents.html"; // login.mjs allow-lists next exactly
@@ -415,7 +415,7 @@ async function commit() {
     const done = el("button", { cls: "btn btn--primary", text: "Done", attrs: { type: "button", id: "result-done" } });
     done.addEventListener("click", resultDone);
     const actions = el("div", { cls: "dialog__actions" });
-    if (/^https:\/\/github\.com\//.test(url)) actions.append(el("a", { text: "View on GitHub", attrs: { id: "github-link", href: url, rel: "noopener" } }));
+    if (/^https:\/\/github\.com\//.test(url)) actions.append(el("a", { cls: "btn btn--secondary", text: "View on GitHub", attrs: { id: "github-link", href: url, rel: "noopener" } }));
     actions.append(done);
     $("confirm-dialog").append(el("div", { attrs: { id: "result", role: "status" } }, [
       el("h2", { cls: "t-title", text: `Committed ${short}.`, attrs: { id: "result-heading", tabindex: "-1" } }),
