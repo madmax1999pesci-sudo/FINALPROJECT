@@ -1,0 +1,19 @@
+[build]
+  command   = "npm run build"
+  publish   = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# netlify/functions/lib/ holds shared helpers, not functions. Netlify treats a
+# top-level file, or a subfolder containing index.* or <folder>.* , as a
+# function. lib/ has neither, so nothing in it is deployed on its own; the
+# helpers are only bundled into the functions that import them. (Source: Netlify
+# Functions docs on function entry points; not covered in knowledge/, so verify
+# in the first deploy log: only top-level *.mjs names should be listed.)
+# Never add lib/index.* or lib/lib.*.
+
+[dev]
+  port    = 8888
+  publish = "public"

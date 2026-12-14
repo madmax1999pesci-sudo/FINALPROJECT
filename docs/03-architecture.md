@@ -163,3 +163,5 @@ The Netlify CLI source sets `SYNCHRONOUS_FUNCTION_TIMEOUT = 30` and `BACKGROUND_
 ## To verify before building (not in our knowledge folders)
 - Netlify Blobs: whether a native expiry exists (we assume not and store `expiresAt`).
 - Supabase TOTP MFA API and how the server would check it (D15, later); Supabase "allow new users to sign up" setting location (D13). Sol confirms against supabase.com/docs.
+
+**Vendored libraries:** `public/vendor/supabase-js-2.120.0.mjs` (supabase-js 2.120.0, built by `npm run vendor`), SHA-256 `e5c21575dbf442b8450bbc934abe2232b30ae48c129ea7ec173bb0bb1a854474` (D14).

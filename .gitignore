@@ -1,0 +1,6 @@
+node_modules/
+netlify/functions/lib/agents-data.generated.mjs
+.netlify/
+test-results/
+playwright-report/
+.env*
