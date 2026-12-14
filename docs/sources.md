@@ -5,7 +5,7 @@ Retrieved 2026-12-14. The research environment's network blocked several documen
 | Source | How it was read | Used for |
 |---|---|---|
 | Finnhub docs, https://finnhub.io/docs/api | **Blocked.** Read the official clients instead: [finnhub-python client.py](https://github.com/Finnhub-Stock-API/finnhub-python/blob/master/finnhub/client.py), [finnhub-go model docs](https://github.com/Finnhub-Stock-API/finnhub-go/tree/master/docs), npm package `finnhub` 2.0.16 | endpoints, params, response fields, auth |
-| Finnhub rate limits, https://finnhub.io/docs/api/rate-limit | **Not verified** (blocked) | free-plan limit; confirm before launch |
+| Finnhub docs: Authentication and Rate Limits, https://finnhub.io/docs/api/rate-limit | Read directly after `finnhub.io` was allowed | 429 status, 30 calls/second cap, `token` / `X-Finnhub-Token`; per-minute free quota still to confirm on the dashboard |
 | MDN, Making PWAs installable | [mdn/content source](https://github.com/mdn/content/blob/main/files/en-us/web/progressive_web_apps/guides/making_pwas_installable/index.md) | install requirements |
 | MDN, Web app manifest; Using Service Workers | mdn/content source | manifest, SW lifecycle |
 | Claude API: Messages, Models, Tool use, Streaming | https://platform.claude.com/docs/en/api/messages and sibling pages, read directly | request/response shapes, model IDs |

@@ -10,7 +10,7 @@ Screens:
 
 ## Finnhub API facts
 Base URL: `https://finnhub.io/api/v1` (source: official finnhub-python client, `API_URL = "https://api.finnhub.io/api/v1"`; both hosts are used by Finnhub, we use `finnhub.io/api/v1`).
-Auth: the key is sent as the `token` query parameter (finnhub-python sets `session.params["token"] = api_key`; finnhub-js does `{ ...params, token: this.apiKey }`). Finnhub also accepts an `X-Finnhub-Token` header; we use the header from the server so the key never appears in logged URLs. **Verify on finnhub.io/docs/api before building.**
+Auth: the key is sent as the `token` query parameter (finnhub-python sets `session.params["token"] = api_key`; finnhub-js does `{ ...params, token: this.apiKey }`). Verified on https://finnhub.io/docs/api (Authentication): "All GET request require a token parameter `token=apiKey` in the URL or a header `X-Finnhub-Token : apiKey`." We use the header from the server so the key never appears in logged URLs.
 
 | Endpoint | Params | Fields we use (from the official finnhub-go model docs) |
 |---|---|---|
@@ -24,7 +24,7 @@ Auth: the key is sent as the `token` query parameter (finnhub-python sets `sessi
 | `GET /news` | `category=general` | same fields as company news |
 
 ### Free plan limits
-Finnhub's published free-plan limit is **60 API calls per minute** with an additional per-second cap (around 30/s); going over returns **HTTP 429**. This could not be re-read from finnhub.io during research (host blocked in the research environment), so **confirm on https://finnhub.io/docs/api/rate-limit**. Design consequence: one stock detail view costs up to 5 calls, so the server caches every response (quote 60 s, profile 24 h, metric 24 h, recommendation 12 h, news 15 min) in Netlify Blobs and the browser debounces search.
+Verified on https://finnhub.io/docs/api/rate-limit: "If your limit is exceeded, you will receive a response with status code 429. On top of all plan's limit, there is a 30 API calls/ second limit." The free plan's per-minute quota (commonly published as **60 calls/minute**) is shown on the pricing page and dashboard but was not in the page text we could read: **check your dashboard**. Design consequence: one stock detail view costs up to 5 calls, so the server caches every response (quote 60 s, profile 24 h, metric 24 h, recommendation 12 h, news 15 min) in Netlify Blobs and the browser debounces search.
 
 ## The mood score (0 to 100)
 Start at **50** (neutral) and add or subtract bounded points. Every adjustment produces one human-readable reason, so the UI can show "why".
