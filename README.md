@@ -25,9 +25,9 @@ Needs Node 20 or newer.
 
 ```sh
 npm ci
-MM_ALLOW_PLACEHOLDER=1 npm run build   # checks public/_headers, then bundles the agent list
+npm run build                          # checks public/_headers, then bundles the agent list
 npm test                               # unit and function tests
-MM_ALLOW_PLACEHOLDER=1 npm run e2e     # real-browser tests (Playwright, desktop + iPhone + Pixel)
+npm run e2e                            # real-browser tests (Playwright, desktop + iPhone + Pixel)
 ```
 
 Then start a local server on http://localhost:8888 in one of two ways. Set the environment variables in your shell for that one command; **never write them into a file in the repo**.
@@ -50,7 +50,6 @@ Set these in Netlify: **Site configuration → Environment variables**. They nev
 | `SUPABASE_URL` | No | config, agent auth | `https://<project-ref>.supabase.co` |
 | `SUPABASE_PUBLISHABLE_KEY` | No | config, agent auth | The **publishable** key, starting with `sb_publishable_`. Never the secret key (`sb_secret_…`) or a legacy `service_role` key; the app refuses those. |
 | `AGENTS_ENABLED` | No | all `/api/agents*` routes | Kill switch. Agents work **only** when this is exactly `true`; anything else (or unset) turns them off (D17). |
-| `MM_ALLOW_PLACEHOLDER` | No | build only | **Temporary.** `1` lets the build pass while `public/_headers` still has the placeholder (see below). Remove it once the real project ref is in. |
 
 There is no Supabase secret key anywhere in this project (D10).
 
@@ -58,15 +57,14 @@ There is no Supabase secret key anywhere in this project (D10).
 
 1. In Netlify: **Add new site → Import an existing project → GitHub**, pick this repository, branch `main`. The settings come from `netlify.toml` (build command `npm run build`, publish directory `public`, functions in `netlify/functions`).
 2. Add the environment variables above.
-3. Put your Supabase project ref into `public/_headers` (next section), commit, and push to `main`. Every push to `main` redeploys (D4).
+3. Redeploy (Deploys → Trigger deploy). The build fills in your Supabase project from `SUPABASE_URL` (next section). Every push to `main` also redeploys (D4).
 4. Do the Supabase and Google setup below, then promote yourself to super admin.
 
-### "The build stopped on purpose" (the deploy blocker)
+### Supabase project in the security headers (automatic)
 
-`npm run build` first runs `scripts/check-headers.mjs`. It **stops the build** while `public/_headers` still contains the placeholder `SUPABASE_PROJECT_REF`, because the security policy (CSP) only allows the browser to talk to your Supabase project, and with the placeholder login and agents cannot work. The log says `BUILD STOPPED ON PURPOSE: public/_headers still contains SUPABASE_PROJECT_REF`. Two ways forward:
+`public/_headers` ships with the placeholder `SUPABASE_PROJECT_REF` in the `connect-src` part of the Content-Security-Policy. During the Netlify build, `scripts/check-headers.mjs` reads the `SUPABASE_URL` environment variable (`https://<ref>.supabase.co`) and writes your project ref into the published copy. You never edit the file by hand. The deploy log shows `check-headers: CSP now allows https://<ref>.supabase.co`.
 
-1. **Fix it (recommended).** In `public/_headers`, in the `connect-src` part of the `Content-Security-Policy` line, replace `SUPABASE_PROJECT_REF` with your project ref: the part before `.supabase.co` in your Supabase Project URL. Example: `https://abcdefghijklmnop.supabase.co` → `connect-src 'self' https://abcdefghijklmnop.supabase.co`. Commit and push. The ref is not a secret.
-2. **Deploy now, fix later.** In Netlify, add the environment variable `MM_ALLOW_PLACEHOLDER` with the value `1` and redeploy. The **stock pages work** (watchlist, stock, market, how it works, resources); **login and the Agent Console do not**, because the browser is not allowed to reach Supabase. Remove the variable as soon as you have done option 1.
+If `SUPABASE_URL` is missing or malformed, the build **does not fail**: it logs a warning and deploys. The stock pages work; login and the Agent Console stay unavailable until you set `SUPABASE_URL` and redeploy. Make sure the variable's scope includes **Builds**.
 
 ### Supabase (login and roles)
 
@@ -93,7 +91,7 @@ Full steps with reasons: [docs/build-plan.md](docs/build-plan.md), "Owner's manu
 ## Every release
 
 - **Bump `CACHE_VERSION`** in `public/sw.js` when you change any page, script, style or icon. The service worker does not skip waiting (D21), so without a new version installed apps keep the old files.
-- Run `npm test` and `MM_ALLOW_PLACEHOLDER=1 npm run e2e` before pushing.
+- Run `npm test` and `npm run e2e` before pushing.
 
 ## Security in one paragraph
 

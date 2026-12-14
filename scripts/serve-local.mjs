@@ -2,7 +2,7 @@
 // Serves public/ and routes /api/* to the REAL functions in netlify/functions/*.mjs, using each
 // function's `config.path`. Env vars come from your shell (never from a file in the repo).
 // Netlify Blobs is replaced by an in-memory store, so caches and rate limits reset on restart.
-// Run: npm run build   (or MM_ALLOW_PLACEHOLDER=1 npm run build)
+// Run: npm run build   
 //      FINNHUB_API_KEY=... SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... node scripts/serve-local.mjs
 // Then open http://localhost:8888
 import http from "node:http";
