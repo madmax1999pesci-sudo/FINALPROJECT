@@ -1,0 +1,4 @@
+[
+  { "buy": 20, "hold": 8, "period": "2026-12-01", "sell": 1, "strongBuy": 12, "strongSell": 0, "symbol": "AAPL" },
+  { "buy": 19, "hold": 9, "period": "2026-11-01", "sell": 1, "strongBuy": 11, "strongSell": 0, "symbol": "AAPL" }
+]

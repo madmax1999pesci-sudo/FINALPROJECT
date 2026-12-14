@@ -1,0 +1,4 @@
+[
+  { "category": "general", "datetime": 1765895000, "headline": "Stocks edge higher as traders await data", "id": 2001, "image": "https://example.com/m1.jpg", "related": "", "source": "ExampleWire", "summary": "US stocks rose in morning trading.", "url": "https://example.com/market/2001" },
+  { "category": "general", "datetime": 1765880000, "headline": "Treasury yields steady", "id": 2002, "image": "", "related": "", "source": "ExampleNews", "summary": "Yields were little changed.", "url": "https://example.com/market/2002" }
+]

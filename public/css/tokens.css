@@ -1,0 +1,103 @@
+/* Market Mood design tokens (Sable). Contrast values: see docs/design-system.md.
+   Verified pairs come from knowledge/ui-designer-apple-liquid-glass/examples/tokens.css
+   (checked with knowledge/accessibility-tester/examples/contrast.mjs); the extra
+   tokens (--warn, --accent, --on-*) were computed by hand with the WCAG formula and
+   should be re-run through contrast.mjs by accessibility-tester. */
+
+/* Typed so the dial can animate; JS sets it with el.style.setProperty('--score', n). */
+@property --score { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+:root {
+  color-scheme: light dark;
+
+  /* Type: HIG default sizes (pt -> rem at 16px root, so Dynamic Type / browser text size scales them). */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-large-title: 2.125rem;  --lh-large-title: 2.5625rem; /* 34/41 */
+  --fs-title-2: 1.375rem;      --lh-title-2: 1.75rem;       /* 22/28 */
+  --fs-headline: 1.0625rem;    --lh-headline: 1.375rem;     /* 17/22 semibold */
+  --fs-body: 1.0625rem;        --lh-body: 1.375rem;         /* 17/22 */
+  --fs-footnote: 0.8125rem;    --lh-footnote: 1.125rem;     /* 13/18 */
+  --fs-caption: 0.75rem;       --lh-caption: 1rem;          /* 12/16 */
+
+  /* Spacing (4pt grid), 16pt page margin. */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem;
+  --margin: 1rem;
+  --radius-sm: 10px; --radius: 20px; --radius-pill: 999px;
+  --tap: 44px;
+  --content-max: 40rem;
+
+  /* Light colours. */
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;               /* inset areas inside a card */
+  --label: #1c1c1e;                   /* 16.8:1 on surface */
+  --secondary-label: #3c3c43;         /* 10.8:1 on surface */
+  --separator: rgba(60, 60, 67, 0.29);
+  --track: #e5e5ea;                   /* decorative dial track */
+  --up: #1a7f37;                      /* 5.08:1 on white (#34c759 is 2.22:1, fails) */
+  --down: #c4271d;                    /* 5.7:1 on white */
+  --flat: #3c3c43;
+  --warn: #a15c00;                    /* 5.2:1 on white; "Weak day" and stale banner text */
+  --accent: #0a5fd0;                  /* 5.9:1 on white */
+  --on-accent: #ffffff;
+  --on-down: #ffffff;                 /* on --down */
+  --up-bg: #e6f4ea;  --down-bg: #fdecea;  --warn-bg: #fff4e0;  --info-bg: #e8f0fe;
+  --focus: #0a5fd0;
+  --scrim: rgba(0, 0, 0, 0.4);
+
+  /* Glass (navigation and controls only; HIG Materials). */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-filter: blur(20px) saturate(180%);
+  --glass-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+
+  /* Motion: short, ease-out. */
+  --dur: 250ms;
+  --dur-fast: 150ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0d12;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --label: #f5f5f7;
+    --secondary-label: #c7c7cc;       /* 9.9:1 on surface */
+    --separator: rgba(235, 235, 245, 0.3);
+    --track: #3a3a3c;
+    --up: #30d158;                    /* 9.61:1 */
+    --down: #ff6961;                  /* 6.89:1 */
+    --flat: #c7c7cc;
+    --warn: #ffb340;
+    --accent: #64a8ff;
+    --on-accent: #0b0d12;
+    --on-down: #1c1c1e;
+    --up-bg: #12301b;  --down-bg: #3a1a18;  --warn-bg: #3a2a0a;  --info-bg: #14263f;
+    --focus: #64a8ff;
+    --scrim: rgba(0, 0, 0, 0.6);
+    --glass-bg: rgba(28, 28, 30, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Glass fallbacks: all become the solid surface. Must stay after the dark block. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-bg: var(--surface); --glass-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-bg: var(--surface); --glass-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --glass-bg: var(--surface); --glass-filter: none; --glass-border: var(--label);
+    --separator: var(--label);
+    --secondary-label: var(--label);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0.01ms; --dur-fast: 0.01ms; }
+}

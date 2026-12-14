@@ -1,0 +1,4 @@
+[
+  { "category": "company", "datetime": 1765890000, "headline": "Apple unveils new product line", "id": 1001, "image": "https://example.com/img1.jpg", "related": "AAPL", "source": "ExampleWire", "summary": "Apple announced a new product line on Monday. Analysts said the launch was in line with expectations.", "url": "https://example.com/news/1001" },
+  { "category": "company", "datetime": 1765803600, "headline": "Apple supplier reports strong demand", "id": 1002, "image": "", "related": "AAPL", "source": "ExampleNews", "summary": "A key supplier reported strong quarterly demand.", "url": "https://example.com/news/1002" }
+]
